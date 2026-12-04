@@ -1,0 +1,183 @@
+<div class="audit-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Auditoría del Sistema</h2>
+      <p class="page-subtitle">Trazabilidad de acciones relevantes de seguridad y operación — solo visible para Administradores.</p>
+    </div>
+    <span class="total-badge" *ngIf="!cargando()">{{ total() | number }} eventos coincidentes</span>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-bar card">
+    <select [(ngModel)]="filtros.tipo_evento" class="filter-select">
+      <option value="">Todos los tipos</option>
+      <option value="LOGIN">Inicio de sesión</option>
+      <option value="LOGOUT">Logout</option>
+      <option value="OTP_VALIDADO">OTP validado</option>
+      <option value="OTP_FALLIDO">OTP fallido</option>
+      <option value="BLOQUEO">Cuenta bloqueada</option>
+      <option value="CAMBIO_PASSWORD">Contraseña cambiada</option>
+      <option value="CREACION_USUARIO">Usuario creado</option>
+      <option value="CAMBIO_ESTADO">Estado de usuario cambiado</option>
+      <option value="CAMBIO_ROL">Rol de usuario cambiado</option>
+      <option value="MODIFICACION_PERMISOS">Permisos modificados</option>
+      <option value="REVOCACION_SESION">Sesión revocada</option>
+      <option value="BOTON_PANICO">Botón de pánico</option>
+      <option value="PRODUCTO_CREADO">Producto creado</option>
+      <option value="PRODUCTO_MODIFICADO">Producto modificado</option>
+      <option value="PRODUCTO_DESACTIVADO">Producto desactivado</option>
+      <option value="RECEPCION_REGISTRADA">Recepción registrada</option>
+      <option value="RECEPCION_CORREGIDA">Recepción corregida</option>
+      <option value="INVENTARIO_AJUSTADO">Inventario ajustado</option>
+      <option value="INVENTARIO_PERDIDA">Pérdida de inventario</option>
+      <option value="INVENTARIO_RECUPERACION">Recuperación de inventario</option>
+      <option value="INVENTARIO_CORRECCION">Corrección de inventario</option>
+      <option value="VENTA_CONFIRMADA">Venta confirmada</option>
+      <option value="COBRO_REGISTRADO">Cobro registrado</option>
+      <option value="COBRO_ANULADO">Cobro anulado</option>
+    </select>
+    <select [(ngModel)]="filtros.modulo" class="filter-select">
+      <option value="">Todos los módulos</option>
+      <option value="SEGURIDAD">Seguridad</option>
+      <option value="PRODUCTOS">Productos</option>
+      <option value="ABASTECIMIENTO">Abastecimiento</option>
+      <option value="INVENTARIO">Inventario</option>
+      <option value="VENTAS">Ventas</option>
+      <option value="COBROS">Cobros</option>
+      <option value="CLIENTES">Clientes</option>
+    </select>
+    <select [(ngModel)]="filtros.id_usuario" class="filter-select">
+      <option value="">Todos los usuarios</option>
+      <option *ngFor="let usuario of usuarios()" [value]="usuario.id_usuario">{{ usuario.username }}</option>
+    </select>
+    <select [(ngModel)]="filtros.severidad" class="filter-select">
+      <option value="">Todas las severidades</option>
+      <option value="BAJA">Baja</option>
+      <option value="MEDIA">Media</option>
+      <option value="ALTA">Alta</option>
+    </select>
+    <select [(ngModel)]="filtros.resultado" class="filter-select">
+      <option value="">Todos los resultados</option>
+      <option value="EXITO">Éxito</option>
+      <option value="FALLA">Falla</option>
+    </select>
+    <input class="filter-select" type="date" [(ngModel)]="filtros.fecha_desde" aria-label="Fecha desde">
+    <input class="filter-select" type="date" [(ngModel)]="filtros.fecha_hasta" aria-label="Fecha hasta">
+    <button class="btn-filter" (click)="aplicarFiltros()"><i class="bx bx-search"></i> Filtrar</button>
+    <button class="btn-clear"  (click)="limpiarFiltros()"><i class="bx bx-x"></i> Limpiar</button>
+  </div>
+
+  <!-- Error -->
+  <div class="alert error" *ngIf="errorMsg()">
+    <i class="bx bxs-error-circle"></i> {{ errorMsg() }}
+  </div>
+
+  <!-- Tabla -->
+  <div class="card table-card">
+    <!-- Skeleton -->
+    <div class="table-skeleton" *ngIf="cargando()">
+      <div class="sk-row" *ngFor="let i of [1,2,3,4,5]"></div>
+    </div>
+
+    <div class="table-wrap" *ngIf="!cargando()">
+      <table class="data-table" *ngIf="eventos().length > 0">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Evento</th>
+            <th>Módulo</th>
+            <th>Elemento</th>
+            <th>Severidad</th>
+            <th>Resultado</th>
+            <th>IP Origen</th>
+            <th>Descripción</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of eventos()">
+            <td class="td-fecha">{{ e.created_at | date:'dd/MM/yy HH:mm' }}</td>
+            <td>
+              <span class="username-chip" *ngIf="e.username">@{{ e.username }}</span>
+              <span class="text-muted" *ngIf="!e.username">—</span>
+            </td>
+            <td class="td-tipo">{{ nombreEvento(e.tipo_evento) }}</td>
+            <td>{{ nombreModulo(e.modulo) }}</td>
+            <td class="td-tipo">{{ elementoAfectado(e) }}</td>
+            <td>
+              <span class="sev-badge" [ngClass]="cssSeveridad(e.severidad)">{{ e.severidad }}</span>
+            </td>
+            <td>
+              <span class="res-badge" [ngClass]="cssResultado(e.resultado)">{{ e.resultado }}</span>
+            </td>
+            <td class="td-ip">{{ e.ip_origen || '—' }}</td>
+            <td class="td-desc" [title]="e.descripcion">{{ e.descripcion }}</td>
+            <td><button class="detail-btn" (click)="abrirDetalle(e)">Ver</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="empty-state" *ngIf="eventos().length === 0">
+        <i class="bx bx-file-blank"></i>
+        <p>No hay eventos que coincidan con los filtros.</p>
+      </div>
+    </div>
+
+    <!-- Paginación -->
+    <div class="table-footer" *ngIf="!cargando() && total() > 0">
+      <span class="table-info">
+        Página {{ paginaActual() }} de {{ totalPaginas() }} — {{ total() | number }} eventos coincidentes
+      </span>
+      <div class="pagination">
+        <button class="pg-btn" [disabled]="paginaActual() <= 1" (click)="paginaAnterior()">
+          <i class="bx bx-chevron-left"></i>
+        </button>
+        <button class="pg-btn active">{{ paginaActual() }}</button>
+        <button class="pg-btn" [disabled]="paginaActual() >= totalPaginas()" (click)="paginaSiguiente()">
+          <i class="bx bx-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-backdrop" *ngIf="detalle() as e" (click)="cerrarDetalle()">
+    <section class="detail-panel" (click)="$event.stopPropagation()">
+      <header><h3>Detalle del evento #{{ e.id_auditoria }}</h3><button (click)="cerrarDetalle()">×</button></header>
+      <dl>
+        <dt>Fecha</dt><dd>{{ e.created_at | date:'dd/MM/yyyy HH:mm:ss' }}</dd>
+        <dt>Actor</dt><dd>{{ e.username ? '@' + e.username : 'Proceso o usuario no identificado' }}</dd>
+        <dt>Acción</dt><dd>{{ nombreEvento(e.tipo_evento) }}</dd>
+        <dt>Módulo</dt><dd>{{ nombreModulo(e.modulo) }}</dd>
+        <dt>Resultado</dt><dd><span class="res-badge" [ngClass]="cssResultado(e.resultado)">{{ e.resultado === 'EXITO' ? 'Exitoso' : 'Fallido' }}</span></dd>
+        <dt>Elemento afectado</dt><dd>{{ elementoAfectado(e) }}</dd>
+        <dt>Descripción</dt><dd>{{ e.descripcion }}</dd>
+        <ng-container *ngIf="metodoAcceso(e) as acceso"><dt>Método de acceso</dt><dd>{{ acceso }}</dd></ng-container>
+        <ng-container *ngIf="e.motivo"><dt>Motivo</dt><dd>{{ e.motivo }}</dd></ng-container>
+        <dt>IP</dt><dd>{{ e.ip_origen || '—' }}</dd>
+      </dl>
+      <ng-container *ngIf="cambiosVisibles(e.cambios) as cambios">
+        <section class="changes-section" *ngIf="cambios.length">
+          <h4>Cambios relevantes</h4>
+          <div class="changes-table-wrap">
+            <table class="changes-table">
+              <thead><tr><th>Campo</th><th>Valor anterior</th><th>Valor nuevo</th></tr></thead>
+              <tbody><tr *ngFor="let cambio of cambios"><td>{{ cambio.campo }}</td><td>{{ cambio.anterior }}</td><td>{{ cambio.nuevo }}</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </ng-container>
+      <div class="friendly-context" *ngIf="navegador(e.contexto) as nombreNavegador">
+        <span>Navegador utilizado</span><strong>{{ nombreNavegador }}</strong>
+      </div>
+      <details class="technical-details" *ngIf="e.contexto || e.id_correlacion">
+        <summary>Información técnica</summary>
+        <dl>
+          <ng-container *ngIf="datoContexto(e, 'ruta') as ruta"><dt>Recurso solicitado</dt><dd>{{ ruta }}</dd></ng-container>
+          <ng-container *ngIf="datoContexto(e, 'metodo_http') as metodo"><dt>Método de solicitud</dt><dd>{{ metodo }}</dd></ng-container>
+          <ng-container *ngIf="e.id_correlacion"><dt>Identificador de seguimiento</dt><dd>{{ e.id_correlacion }}</dd></ng-container>
+        </dl>
+      </details>
+    </section>
+  </div>
+</div>

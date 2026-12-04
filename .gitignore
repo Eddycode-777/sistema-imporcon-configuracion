@@ -1,0 +1,88 @@
+# =============================================
+# RAÍZ DEL PROYECTO - sistema_imporcon
+# =============================================
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+
+# Ver .gitignore de cada subcarpeta para reglas específicas
+# de backend y frontend
+
+# Asistentes de IA y archivos de instrucciones locales
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+.impeccable/
+.opencode/
+**/AGENTS.md
+**/CLAUDE.md
+**/GEMINI.md
+**/PROMPTS.md
+
+# Dependencias instaladas (se conservan manifiestos y lockfiles)
+**/node_modules/
+**/venv/
+**/.venv/
+**/env/
+**/ENV/
+
+# Variables de entorno, credenciales y llaves privadas
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
+!**/.env.staging.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python: bytecode, herramientas y cobertura
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.pyrefly/
+**/.coverage
+**/coverage/
+**/htmlcov/
+
+# Node / Angular: compilados y cachés
+**/.angular/
+**/dist/
+**/out-tsc/
+**/.cache/
+**/test-results/
+**/playwright-report/
+
+# Datos locales de Django, archivos generados y respaldos
+**/*.sqlite3
+**/media/
+**/staticfiles/
+**/static_collected/
+**/backups/
+/outputs/
+/tmp/
+
+# Logs y archivos temporales
+**/logs/
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.swp
+*.swo
+
+# Configuración local adicional de editores
+*.code-workspace
+.history/

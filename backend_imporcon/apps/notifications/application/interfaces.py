@@ -1,0 +1,53 @@
+from abc import ABC, abstractmethod
+
+
+class IRepositorioNotificaciones(ABC):
+    @abstractmethod
+    def crear_o_actualizar(self, evento): ...
+
+    @abstractmethod
+    def resolver_clave(self, clave_evento, ahora): ...
+
+    @abstractmethod
+    def resolver_ausentes(self, tipo, claves_vigentes, ahora): ...
+
+    @abstractmethod
+    def condicion_stock(self, producto_id): ...
+
+    @abstractmethod
+    def pedido_preparado(self, pedido_id): ...
+
+    @abstractmethod
+    def productos_con_inventario(self): ...
+
+    @abstractmethod
+    def pedidos_preparados_ids(self): ...
+
+    @abstractmethod
+    def cuotas_vencidas(self, hoy): ...
+
+    @abstractmethod
+    def llegadas_proximas(self, desde, hasta): ...
+
+    @abstractmethod
+    def listar(self, destinatario_id, pagina, tamano, solo_no_leidas, estado, tipo, nivel, vigencia, q): ...
+
+    @abstractmethod
+    def contar_no_leidas(self, destinatario_id): ...
+
+    @abstractmethod
+    def marcar_leida(self, notificacion_id, destinatario_id, ahora): ...
+
+    @abstractmethod
+    def marcar_todas_leidas(self, destinatario_id, ahora): ...
+
+    @abstractmethod
+    def limpiar_historicas(self, limite): ...
+
+
+class IRelojNotificaciones(ABC):
+    @abstractmethod
+    def ahora(self): ...
+
+    @abstractmethod
+    def hoy(self): ...

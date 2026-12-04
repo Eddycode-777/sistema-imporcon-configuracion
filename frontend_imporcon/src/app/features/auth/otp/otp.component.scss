@@ -1,0 +1,70 @@
+/* Reutiliza gran parte de login.component.scss. 
+   Aquí agregamos los estilos específicos para los inputs de OTP */
+
+.otp-inputs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  margin-bottom: 24px;
+}
+
+.otp-inputs input {
+  width: 44px;
+  height: 52px;
+  border: 1.5px solid var(--gris-200);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--gris-900);
+  transition: all 0.2s ease;
+}
+
+.otp-inputs input:focus {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(47, 124, 219, 0.15);
+  transform: translateY(-2px);
+}
+
+.otp-inputs .dash {
+  color: var(--gris-400);
+  font-weight: bold;
+}
+
+.back-btn {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  background: none;
+  border: none;
+  color: var(--gris-500);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.back-btn:hover {
+  background: var(--slate-100);
+  color: var(--gris-900);
+}
+
+.mt-4 {
+  margin-top: 1rem;
+}
+
+.text-gray {
+  color: var(--gris-500) !important;
+  pointer-events: none;
+}

@@ -1,0 +1,121 @@
+<div class="login-wrapper">
+  <div class="screen">
+    <!-- ============ PANEL IZQUIERDO ============ -->
+    <div class="panel-brand" id="panelBrand">
+      <div class="world-dotmap"></div>
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="scan-glow" [ngClass]="scanState()"></div>
+      <div class="scan-line" [ngClass]="scanState()"></div>
+      <div class="map-scrim"></div>
+
+      <div class="brand-content" [class.wipe-reveal]="isWipeReveal()">
+        <div class="eyebrow">Bienvenido</div>
+        <h2 class="company-name">Activar<br>Cuenta</h2>
+        <p class="description">Estás a un paso de acceder a IMPORCON. Establece tu contraseña para continuar.</p>
+      </div>
+    </div>
+
+    <!-- ============ PANEL DERECHO ============ -->
+    <div class="panel-form">
+      <div class="form-wrap">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" style="width:24px; height:24px;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </div>
+
+        <h1 class="title">Activar Cuenta</h1>
+
+        <!-- Enlace inválido -->
+        <div *ngIf="tokenValido() === false" style="text-align: center; margin-top: 20px;">
+          <div style="font-size: 48px; margin-bottom: 12px;">⚠️</div>
+          <h3 style="color: #ef4444; font-size: 16px; font-weight: 600; margin-bottom: 8px;">Enlace inválido</h3>
+          <p style="color: var(--gris-500); font-size: 14px; margin-bottom: 24px; line-height: 1.5;">
+            Este enlace de activación no es válido o ya expiró. Contacta al administrador para solicitar uno nuevo.
+          </p>
+          <button (click)="volverAlLogin()" class="btn-submit" style="max-width: 200px; margin: 0 auto;">
+            Volver al login
+          </button>
+        </div>
+
+        <!-- Formulario de activación -->
+        <ng-container *ngIf="tokenValido() === true">
+          <p class="subtitle" *ngIf="!exito()">Crea una contraseña segura para tu nueva cuenta.</p>
+
+          <!-- Error -->
+          <div class="error-box" [class.visible]="errorMensaje() !== null">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ errorMensaje() }}</span>
+          </div>
+
+          <!-- Éxito -->
+          <div *ngIf="exito()" style="text-align: center; margin-top: 20px;">
+            <div
+              style="width: 50px; height: 50px; background: rgba(34,197,94,0.1); color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 style="color: var(--gris-900); font-size: 16px; font-weight: 600; margin-bottom: 8px;">
+              ¡Cuenta activada!</h3>
+            <p style="color: var(--gris-500); font-size: 14px; line-height: 1.5;">
+              Tu cuenta está lista. Serás redirigido al login en unos segundos...
+            </p>
+          </div>
+
+          <!-- Formulario -->
+          <form *ngIf="!exito()" [formGroup]="activationForm" (ngSubmit)="onSubmit()">
+
+            <!-- Nueva contraseña -->
+            <div class="field" style="margin-bottom: 12px;">
+              <div class="field-input" [class.focused]="passInput.matches(':focus')">
+                <svg class="icon-left" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <input #passInput [type]="mostrarPass() ? 'text' : 'password'" formControlName="nueva_contrasena"
+                  placeholder="Nueva contraseña (mín. 8 caracteres)">
+                <button type="button" class="toggle-eye" (click)="togglePass()">
+                  <svg *ngIf="!mostrarPass()" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0l-3.29-3.29" />
+                  </svg>
+                  <svg *ngIf="mostrarPass()" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Confirmar contraseña -->
+            <div class="field">
+              <div class="field-input" [class.focused]="confirmInput.matches(':focus')">
+                <svg class="icon-left" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                <input #confirmInput [type]="mostrarPass() ? 'text' : 'password'" formControlName="confirmar_contrasena"
+                  placeholder="Confirmar contraseña">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" [class.loading]="cargando()"
+              [disabled]="activationForm.invalid || cargando()" style="margin-top: 20px;">
+              <span *ngIf="!cargando()">Activar mi cuenta</span>
+              <span *ngIf="cargando()">Activando...</span>
+              <div class="btn-spinner"></div>
+            </button>
+          </form>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

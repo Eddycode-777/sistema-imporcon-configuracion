@@ -1,0 +1,60 @@
+@use '../sales-shared';
+
+.sales-form-surface article {
+  padding: 0.75rem;
+}
+
+.sales-form-surface .data-table {
+  min-width: 0;
+}
+
+.sales-form-surface .data-table th,
+.sales-form-surface .data-table td {
+  padding: 0.32rem 0.4rem;
+  font-size: 0.63rem;
+}
+
+.sales-form-surface .control,
+.sales-form-surface .primary-button,
+.sales-form-surface .secondary-button {
+  height: 2rem;
+}
+
+.sales-form-surface .control {
+  padding-left: 0.55rem;
+  padding-right: 0.55rem;
+  font-size: 0.7rem;
+}
+
+.sales-form-surface textarea.control {
+  height: auto;
+}
+
+.sales-form-surface .icon-button {
+  height: 1.8rem;
+  width: 1.8rem;
+}
+
+.sales-form-surface .field.mt-3,
+.sales-form-surface button.mt-3 {
+  margin-top: 0.5rem;
+}
+
+.sales-form-surface label.mt-4,
+.sales-form-surface div.mt-4 {
+  margin-top: 0.65rem;
+}
+
+.sales-form-surface article > h3 + .mt-3 {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 1280px) {
+  .sales-form-surface .overflow-x-auto {
+    overflow-x: visible;
+  }
+
+  .sales-form-surface .product-entry-table {
+    table-layout: auto;
+  }
+}

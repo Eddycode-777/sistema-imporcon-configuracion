@@ -1,0 +1,13 @@
+.logical-rows article {
+  grid-template-columns: minmax(300px, 1fr) 210px;
+}
+
+.unplanned-warning {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 680px) {
+  .logical-rows article {
+    grid-template-columns: 1fr;
+  }
+}

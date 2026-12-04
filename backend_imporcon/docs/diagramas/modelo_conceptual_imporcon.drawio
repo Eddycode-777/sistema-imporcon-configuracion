@@ -1,0 +1,295 @@
+<mxfile host="Electron" agent="Codex">
+  <diagram id="imporcon-conceptual" name="Modelo conceptual">
+    <mxGraphModel dx="959" dy="583" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1550" background="#F8FAFC" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#0F172A;" value="&lt;div style=&quot;font-size:26px;font-weight:700;letter-spacing:.4px;&quot;&gt;MODELO CONCEPTUAL DE DATOS — IMPORCON S.R.L.&lt;/div&gt;&lt;div style=&quot;font-size:13px;color:#475569;margin-top:6px;&quot;&gt;Sistema web de control de inventario y apoyo predictivo a las decisiones de compra · Notación Crow’s Foot&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="1600" x="310" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="mod_seg" parent="1" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#EFF6FF;swimlaneFillColor=#DBEAFE;strokeColor=#3B82F6;fontColor=#1E3A8A;fontStyle=1;fontSize=14;horizontal=1;collapsible=0;container=0;recursiveResize=0;connectable=0;" value="SEGURIDAD Y NOTIFICACIONES" vertex="1">
+          <mxGeometry height="420" width="410" x="35" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="mod_cat" parent="1" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#FAF5FF;swimlaneFillColor=#F3E8FF;strokeColor=#A855F7;fontColor=#581C87;fontStyle=1;fontSize=14;horizontal=1;collapsible=0;container=0;recursiveResize=0;connectable=0;" value="CATÁLOGO Y CATALOGACIÓN" vertex="1">
+          <mxGeometry height="520" width="590" x="465" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="mod_abast" parent="1" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#FFF7ED;swimlaneFillColor=#FFEDD5;strokeColor=#F97316;fontColor=#7C2D12;fontStyle=1;fontSize=14;horizontal=1;collapsible=0;container=0;recursiveResize=0;connectable=0;" value="ABASTECIMIENTO E IMPORTACIÓN" vertex="1">
+          <mxGeometry height="520" width="1090" x="1075" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="mod_cli" parent="1" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#F0FDFA;swimlaneFillColor=#CCFBF1;strokeColor=#14B8A6;fontColor=#134E4A;fontStyle=1;fontSize=14;horizontal=1;collapsible=0;container=0;recursiveResize=0;connectable=0;" value="CLIENTES" vertex="1">
+          <mxGeometry height="300" width="410" x="35" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="mod_inv" parent="1" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#F0FDF4;swimlaneFillColor=#DCFCE7;strokeColor=#22C55E;fontColor=#14532D;fontStyle=1;fontSize=14;horizontal=1;collapsible=0;container=0;recursiveResize=0;connectable=0;" value="INVENTARIO" vertex="1">
+          <mxGeometry height="300" width="890" x="465" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="mod_pred" parent="1" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#EEF2FF;swimlaneFillColor=#E0E7FF;strokeColor=#6366F1;fontColor=#312E81;fontStyle=1;fontSize=14;horizontal=1;collapsible=0;container=0;recursiveResize=0;connectable=0;" value="ANÁLISIS PREDICTIVO Y PLANIFICACIÓN" vertex="1">
+          <mxGeometry height="770" width="790" x="1375" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="mod_ventas" parent="1" style="swimlane;html=1;startSize=34;rounded=1;fillColor=#FFF1F2;swimlaneFillColor=#FFE4E6;strokeColor=#F43F5E;fontColor=#881337;fontStyle=1;fontSize=14;horizontal=1;collapsible=0;container=0;recursiveResize=0;connectable=0;" value="VENTAS, PREPARACIÓN Y COBROS" vertex="1">
+          <mxGeometry height="450" width="1320" x="35" y="960" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rol_usuario" edge="1" parent="1" source="rol" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#2563EB;strokeWidth=2;fontColor=#1E3A8A;labelBackgroundColor=#FFFFFF;" target="usuario" value="1 : N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rol_permiso" edge="1" parent="1" source="rol" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmany;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#2563EB;strokeWidth=2;fontColor=#1E3A8A;labelBackgroundColor=#FFFFFF;" target="permiso" value="N : M · autoriza">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_usuario_notif" edge="1" parent="1" source="usuario" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#2563EB;strokeWidth=2;fontColor=#1E3A8A;labelBackgroundColor=#FFFFFF;" target="notificacion" value="1 : N · recibe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cat_prod" edge="1" parent="1" source="categoria" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#9333EA;strokeWidth=2;fontColor=#581C87;labelBackgroundColor=#FFFFFF;" target="producto" value="1 : N · clasifica">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_pres" edge="1" parent="1" source="producto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#9333EA;strokeWidth=2;fontColor=#581C87;labelBackgroundColor=#FFFFFF;" target="presentacion" value="1 : N · presenta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pres_cod" edge="1" parent="1" source="presentacion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#9333EA;strokeWidth=2;fontColor=#581C87;labelBackgroundColor=#FFFFFF;" target="codigo" value="1 : 0..N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cat_ing" edge="1" parent="1" source="catalogacion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#9333EA;strokeWidth=2;fontColor=#581C87;labelBackgroundColor=#FFFFFF;" target="ingreso_catalogo" value="1 : N · genera">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pres_ing" edge="1" parent="1" source="presentacion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#9333EA;strokeWidth=2;fontColor=#581C87;labelBackgroundColor=#FFFFFF;" target="ingreso_catalogo" value="1 : 0..N · identifica">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_agente_prov" edge="1" parent="1" source="agente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="proveedor" value="1 : 0..N · gestiona">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_agente_pedido" edge="1" parent="1" source="agente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="pedido_abast" value="1 : 0..N · tramita">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pedido_linea" edge="1" parent="1" source="pedido_abast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="linea_abast" value="1 : N · contiene">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prov_linea" edge="1" parent="1" source="proveedor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="linea_abast" value="1 : 0..N · ofrece">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pedido_cot" edge="1" parent="1" source="pedido_abast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="cotizacion" value="1 : 0..N · evalúa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pedido_cont" edge="1" parent="1" source="pedido_abast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="contenedor" value="1 : 0..1 · se embarca">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cont_rec" edge="1" parent="1" source="contenedor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="recepcion" value="1 : 0..1 · se recibe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rec_inc" edge="1" parent="1" source="recepcion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="incidencia_rec" value="1 : 0..N · registra">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_linea_inc" edge="1" parent="1" source="linea_abast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#EA580C;strokeWidth=2;fontColor=#7C2D12;labelBackgroundColor=#FFFFFF;" target="incidencia_rec" value="1 : 0..N · afecta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_linea_cat" edge="1" parent="1" source="linea_abast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 4;startArrow=ERone;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#7C3AED;strokeWidth=2;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;" target="catalogacion" value="1 : 0..1 · conciliación manual">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rec_ing" edge="1" parent="1" source="recepcion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 4;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#7C3AED;strokeWidth=2;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;" target="ingreso_catalogo" value="1 : 0..N · habilita ingreso">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_clas_cli" edge="1" parent="1" source="clasificacion_cliente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#0D9488;strokeWidth=2;fontColor=#134E4A;labelBackgroundColor=#FFFFFF;" target="cliente" value="1 : 0..N · segmenta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_inv" edge="1" parent="1" source="producto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERone;endFill=0;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;labelBackgroundColor=#FFFFFF;" target="inventario_producto" value="1 : 1 · controla">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_inv_mov" edge="1" parent="1" source="inventario_producto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;labelBackgroundColor=#FFFFFF;" target="movimiento" value="1 : 0..N · kardex">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_ubi" edge="1" parent="1" source="producto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERzeroToMany;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;labelBackgroundColor=#FFFFFF;" target="ubicacion" value="N : M · ubicación orientativa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_caso" edge="1" parent="1" source="producto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;labelBackgroundColor=#FFFFFF;" target="caso_inventario" value="1 : 0..N · pérdida/daño posterior">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ing_mov" edge="1" parent="1" source="ingreso_catalogo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 4;startArrow=ERone;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#15803D;strokeWidth=2;fontColor=#14532D;labelBackgroundColor=#FFFFFF;" target="movimiento" value="1 : 0..1 · entrada">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cli_pedv" edge="1" parent="1" source="cliente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#E11D48;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="pedido_venta" value="1 : 0..N · solicita">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pedv_prep" edge="1" parent="1" source="pedido_venta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#E11D48;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="preparacion" value="1 : 0..N · se prepara">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pedv_venta" edge="1" parent="1" source="pedido_venta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#E11D48;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="venta" value="1 : 0..1 · origina">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cli_venta" edge="1" parent="1" source="cliente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#E11D48;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="venta" value="1 : 0..N · compra">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_pedv" edge="1" parent="1" source="producto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERzeroToMany;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#BE123C;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="pedido_venta" value="N : M · productos solicitados">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_venta_pago" edge="1" parent="1" source="venta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERzeroToMany;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#E11D48;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="pago" value="N : M · aplica cobro">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cli_pago" edge="1" parent="1" source="cliente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#E11D48;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="pago" value="1 : 0..N · realiza">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_venta_plan" edge="1" parent="1" source="venta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#E11D48;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="plan_pago" value="1 : 0..1 · crédito">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_plan_cuota" edge="1" parent="1" source="plan_pago" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#E11D48;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="cuota" value="1 : N · programa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_venta_mov" edge="1" parent="1" source="venta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 4;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#BE123C;strokeWidth=2;fontColor=#881337;labelBackgroundColor=#FFFFFF;" target="movimiento" value="1 : N · salida de stock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fam_prod" edge="1" parent="1" source="familia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 4;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#4F46E5;strokeWidth=2;fontColor=#312E81;labelBackgroundColor=#FFFFFF;" target="producto" value="1 : 0..N · agrupa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ejec_plan" edge="1" parent="1" source="ejecucion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#4F46E5;strokeWidth=2;fontColor=#312E81;labelBackgroundColor=#FFFFFF;" target="planificacion" value="1 : 0..N · genera">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_plan_res" edge="1" parent="1" source="planificacion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#4F46E5;strokeWidth=2;fontColor=#312E81;labelBackgroundColor=#FFFFFF;" target="resultado_familia" value="1 : N · detalla">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fam_res" edge="1" parent="1" source="familia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#4F46E5;strokeWidth=2;fontColor=#312E81;labelBackgroundColor=#FFFFFF;" target="resultado_familia" value="1 : 0..N · pronostica">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_res_dist" edge="1" parent="1" source="resultado_familia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#4F46E5;strokeWidth=2;fontColor=#312E81;labelBackgroundColor=#FFFFFF;" target="distribucion_producto" value="1 : N · distribuye">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_dist" edge="1" parent="1" source="producto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 4;startArrow=ERone;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#4F46E5;strokeWidth=2;fontColor=#312E81;labelBackgroundColor=#FFFFFF;" target="distribucion_producto" value="1 : 0..N · recibe sugerencia">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_plan_pedido" edge="1" parent="1" source="planificacion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=8 4;startArrow=ERone;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#4F46E5;strokeWidth=2;fontColor=#312E81;labelBackgroundColor=#FFFFFF;" target="pedido_abast" value="1 : 0..1 · puede originar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rol" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;fontColor=#172554;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;ROL&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• nombre&lt;br&gt;• descripción&lt;br&gt;• estado&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="155" x="65" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="usuario" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;fontColor=#172554;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;USUARIO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• identidad&lt;br&gt;• credenciales&lt;br&gt;• estado de acceso&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="160" x="255" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="permiso" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;fontColor=#172554;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PERMISO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• recurso&lt;br&gt;• acción permitida&lt;/div&gt;" vertex="1">
+          <mxGeometry height="95" width="155" x="65" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="notificacion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;fontColor=#172554;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;NOTIFICACIÓN&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• tipo y mensaje&lt;br&gt;• estado de lectura&lt;br&gt;• fecha&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="160" x="255" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_usuario" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#60A5FA;fontColor=#1E3A8A;fontSize=11;spacing=7;" value="Usuario es una entidad transversal: registra responsables, aprobaciones y auditoría sin duplicar una línea hacia cada proceso." vertex="1">
+          <mxGeometry height="48" width="350" x="65" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="categoria" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=2;fontColor=#3B0764;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;CATEGORÍA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• nombre&lt;br&gt;• categoría superior&lt;br&gt;• estado&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="160" x="495" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="producto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=2;fontColor=#3B0764;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PRODUCTO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• código interno&lt;br&gt;• nombre y descripción&lt;br&gt;• estado comercial&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="175" x="705" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="presentacion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=2;fontColor=#3B0764;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PRESENTACIÓN&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• unidad/paquete&lt;br&gt;• factor de conversión&lt;br&gt;• precio de venta&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="175" x="705" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="codigo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=2;fontColor=#3B0764;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;CÓDIGO DE BARRAS&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• valor&lt;br&gt;• tipo (EAN-13 / Code 128)&lt;br&gt;• opcional&lt;/div&gt;" vertex="1">
+          <mxGeometry height="125" width="130" x="900" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogacion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=2;fontColor=#3B0764;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;CONCILIACIÓN / CATALOGACIÓN&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• decisión manual&lt;br&gt;• línea importada&lt;br&gt;• estado de conciliación&lt;/div&gt;" vertex="1">
+          <mxGeometry height="125" width="180" x="495" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="ingreso_catalogo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=2;fontColor=#3B0764;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;INGRESO CATALOGADO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• presentación destino&lt;br&gt;• cantidad aceptada&lt;br&gt;• referencia de recepción&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="180" x="705" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_producto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#C084FC;fontColor=#581C87;fontSize=11;spacing=7;" value="Producto puede registrarse independientemente de una importación. EAN-13, Code 128 y ubicación física son opcionales." vertex="1">
+          <mxGeometry height="55" width="190" x="495" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="agente" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;fontColor=#431407;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;AGENTE DE COMPRA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• identificación&lt;br&gt;• contacto&lt;br&gt;• estado&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="170" x="1105" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="proveedor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;fontColor=#431407;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PROVEEDOR&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• razón social&lt;br&gt;• contacto/origen&lt;br&gt;• estado&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="170" x="1105" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="pedido_abast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;fontColor=#431407;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PEDIDO DE ABASTECIMIENTO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• código y fechas&lt;br&gt;• estado de planificación&lt;br&gt;• origen manual/predictivo&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="195" x="1320" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="linea_abast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;fontColor=#431407;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;LÍNEA DE ABASTECIMIENTO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• descripción de origen&lt;br&gt;• cantidad y precio RMB/FOB&lt;br&gt;• planificada o importada de Excel&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="205" x="1320" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="cotizacion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;fontColor=#431407;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;COTIZACIÓN&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• origen manual/archivo&lt;br&gt;• vigencia y moneda&lt;br&gt;• estado de evaluación&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="170" x="1555" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="contenedor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;fontColor=#431407;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;CONTENEDOR&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• identificación&lt;br&gt;• fechas de tránsito&lt;br&gt;• estado logístico&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="165" x="1760" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="recepcion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;fontColor=#431407;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;RECEPCIÓN&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• fecha y responsable&lt;br&gt;• cantidades verificadas&lt;br&gt;• cierre de descarga&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="165" x="1760" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="incidencia_rec" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=2;fontColor=#431407;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;INCIDENCIA DE RECEPCIÓN&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• faltante/daño/sobrante&lt;br&gt;• cantidad&lt;br&gt;• evidencia y decisión&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="175" x="1960" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_abast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#FB923C;fontColor=#7C2D12;fontSize=11;spacing=7;" value="Las líneas planificadas y las importadas desde Excel conviven; el archivo no reemplaza automáticamente la planificación. Los precios RMB/FOB son referencias, no costos de importación." vertex="1">
+          <mxGeometry height="70" width="1030" x="1105" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="clasificacion_cliente" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=2;fontColor=#134E4A;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;CLASIFICACIÓN DE CLIENTE&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• nombre/segmento&lt;br&gt;• criterios comerciales&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="175" x="65" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="cliente" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=2;fontColor=#134E4A;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;CLIENTE&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• identidad/razón social&lt;br&gt;• contacto&lt;br&gt;• condición comercial&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="150" x="270" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_cliente" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#2DD4BF;fontColor=#134E4A;fontSize=11;spacing=7;" value="La clasificación separa la segmentación comercial de la identidad del cliente y evita repetir reglas en cada venta." vertex="1">
+          <mxGeometry height="55" width="355" x="65" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="inventario_producto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;INVENTARIO DE PRODUCTO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• mínimos/máximos&lt;br&gt;• punto de reposición&lt;br&gt;• política de existencias&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="190" x="495" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="movimiento" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;MOVIMIENTO DE INVENTARIO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• entrada/salida/ajuste&lt;br&gt;• cantidad y fecha&lt;br&gt;• documento de origen&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="200" x="735" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="ubicacion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;UBICACIÓN&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• zona/referencia&lt;br&gt;• descripción&lt;br&gt;• opcional/orientativa&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="160" x="975" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="caso_inventario" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;CASO DE INVENTARIO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• pérdida/daño interno&lt;br&gt;• motivo y cantidad&lt;br&gt;• fecha y responsable&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="165" x="1165" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_stock" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#4ADE80;fontColor=#14532D;fontSize=11;spacing=7;" value="El stock actual es derivado del kardex: Σ entradas − Σ salidas. No se modela como una cifra mutable independiente. Incidencia de recepción ≠ caso de inventario posterior." vertex="1">
+          <mxGeometry height="55" width="835" x="495" y="855" as="geometry" />
+        </mxCell>
+        <mxCell id="pedido_venta" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E11D48;strokeWidth=2;fontColor=#4C0519;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PEDIDO DE VENTA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• fecha requerida&lt;br&gt;• estado del pedido&lt;br&gt;• productos solicitados&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="175" x="75" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="preparacion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E11D48;strokeWidth=2;fontColor=#4C0519;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PREPARACIÓN&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• responsable&lt;br&gt;• conteo manual/escáner&lt;br&gt;• estado de alistamiento&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="175" x="295" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="venta" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E11D48;strokeWidth=2;fontColor=#4C0519;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;VENTA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• comprobante/fecha&lt;br&gt;• total y estado&lt;br&gt;• rápida o desde pedido&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="175" x="515" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="pago" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E11D48;strokeWidth=2;fontColor=#4C0519;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PAGO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• fecha y medio&lt;br&gt;• importe&lt;br&gt;• referencia&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="160" x="735" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="plan_pago" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E11D48;strokeWidth=2;fontColor=#4C0519;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PLAN DE PAGO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• modalidad/crédito&lt;br&gt;• plazo y saldo&lt;br&gt;• estado&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="175" x="515" y="1210" as="geometry" />
+        </mxCell>
+        <mxCell id="cuota" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E11D48;strokeWidth=2;fontColor=#4C0519;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;CUOTA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• vencimiento&lt;br&gt;• importe&lt;br&gt;• estado de cumplimiento&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="160" x="735" y="1210" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_ventas" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE4E6;strokeColor=#FB7185;fontColor=#881337;fontSize=11;spacing=7;" value="PEDIDO DE ABASTECIMIENTO ≠ PEDIDO DE VENTA. La venta rápida se registra directamente; la venta anticipada pasa por pedido y preparación. Una venta puede recibir varios pagos y un pago puede aplicarse a varias ventas." vertex="1">
+          <mxGeometry height="115" width="380" x="940" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_flujo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F43F5E;strokeWidth=2;fontColor=#881337;fontSize=12;spacing=10;" value="&lt;b&gt;CICLO DE NEGOCIO:&lt;/b&gt; Planificación → Abastecimiento → Recepción → Catalogación → Inventario → Venta → Historial de demanda → Nueva planificación" vertex="1">
+          <mxGeometry height="38" width="1245" x="75" y="1350" as="geometry" />
+        </mxCell>
+        <mxCell id="familia" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontColor=#1E1B4B;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;FAMILIA PREDICTIVA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• agrupación analítica&lt;br&gt;• estacionalidad/evento&lt;br&gt;• estado&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="180" x="1410" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="ejecucion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontColor=#1E1B4B;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;EJECUCIÓN PREDICTIVA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• versión/modelo&lt;br&gt;• período de datos&lt;br&gt;• parámetros y métricas&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="190" x="1640" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="planificacion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontColor=#1E1B4B;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;PLANIFICACIÓN DE COMPRA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• horizonte&lt;br&gt;• escenario/estado&lt;br&gt;• recomendación total&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="200" x="1880" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="resultado_familia" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontColor=#1E1B4B;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;RESULTADO POR FAMILIA&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• demanda estimada&lt;br&gt;• stock considerado&lt;br&gt;• cantidad sugerida&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="200" x="1530" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="distribucion_producto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontColor=#1E1B4B;shadow=1;spacing=8;" value="&lt;div style=&quot;font-size:15px;font-weight:700;&quot;&gt;DISTRIBUCIÓN POR PRODUCTO&lt;/div&gt;&lt;hr&gt;&lt;div align=&quot;left&quot;&gt;• proporción histórica&lt;br&gt;• demanda asignada&lt;br&gt;• compra sugerida&lt;/div&gt;" vertex="1">
+          <mxGeometry height="125" width="215" x="1810" y="1055" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_pred" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#818CF8;fontColor=#312E81;fontSize=11;spacing=8;" value="La ejecución conserva la trazabilidad del modelo y sus datos. La planificación es la decisión de negocio; los resultados por familia y su distribución por producto explican cómo se obtuvo la sugerencia de compra." vertex="1">
+          <mxGeometry height="72" width="700" x="1410" y="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;fontColor=#334155;fontSize=11;spacing=10;" value="&lt;div style=&quot;font-weight:700;font-size:13px;&quot;&gt;LEYENDA Y ALCANCE&lt;/div&gt;&lt;div style=&quot;margin-top:5px;&quot;&gt;&lt;b&gt;1&lt;/b&gt; = exactamente uno &amp;nbsp; | &amp;nbsp; &lt;b&gt;0..1&lt;/b&gt; = uno opcional &amp;nbsp; | &amp;nbsp; &lt;b&gt;1..N&lt;/b&gt; = uno o muchos &amp;nbsp; | &amp;nbsp; &lt;b&gt;0..N&lt;/b&gt; = ninguno o muchos &amp;nbsp; | &amp;nbsp; &lt;b&gt;N:M&lt;/b&gt; = muchos a muchos&lt;br&gt;Línea continua: relación estructural principal. Línea discontinua: trazabilidad, origen o vínculo entre módulos. Este diagrama muestra conceptos del negocio; tablas puente, auditoría, historiales técnicos y catálogos auxiliares pertenecen al modelo lógico/físico.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="790" x="1375" y="1320" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontColor=#64748B;fontSize=10;" value="Versión conceptual 1.0 · Elaborado para el proyecto de grado de Ingeniería en Sistemas · IMPORCON S.R.L." vertex="1">
+          <mxGeometry height="25" width="1600" x="300" y="1480" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,61 @@
+<section class="notifications-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Seguimiento administrativo</p>
+      <h1>Historial de notificaciones</h1>
+      <p>Consulta alertas operativas, revisa su estado y abre el registro relacionado.</p>
+    </div>
+    <button type="button" class="btn secondary" (click)="solicitarMarcarTodas()" [disabled]="pendientes() === 0 || procesando()">
+      <i class="bx bx-check-double"></i> Marcar todas como leídas
+    </button>
+  </header>
+
+  <div class="summary-grid">
+    <article class="summary-card blue"><i class="bx bxs-bell-ring"></i><div><span>Pendientes</span><strong>{{ pendientes() }}</strong></div></article>
+    <article class="summary-card neutral"><i class="bx bx-history"></i><div><span>Resultados encontrados</span><strong>{{ datos()?.paginacion?.total || 0 }}</strong></div></article>
+  </div>
+
+  <section class="filters" aria-label="Filtros del historial">
+    <label class="search"><span>Buscar</span><div><i class="bx bx-search"></i><input type="search" [(ngModel)]="busqueda" (keyup.enter)="buscar()" placeholder="Título o contenido"></div></label>
+    <label><span>Lectura</span><select [(ngModel)]="estado"><option value="todos">Todas</option><option value="no_leidas">No leídas</option><option value="leidas">Leídas</option></select></label>
+    <label><span>Tipo</span><select [(ngModel)]="tipo"><option value="">Todos</option><option value="stock_bajo">Stock bajo</option><option value="producto_agotado">Producto agotado</option><option value="pedido_preparado">Pedido preparado</option><option value="cuota_vencida">Cuota vencida</option><option value="llegada_proxima">Llegada próxima</option></select></label>
+    <label><span>Nivel</span><select [(ngModel)]="nivel"><option value="">Todos</option><option value="info">Informativo</option><option value="advertencia">Advertencia</option><option value="critica">Crítico</option></select></label>
+    <label><span>Condición</span><select [(ngModel)]="vigencia"><option value="todas">Todas</option><option value="vigentes">Vigentes</option><option value="resueltas">Resueltas</option></select></label>
+    <div class="filter-actions"><button type="button" class="btn primary" (click)="buscar()"><i class="bx bx-filter-alt"></i> Aplicar</button><button type="button" class="btn ghost" (click)="limpiar()">Limpiar</button></div>
+  </section>
+
+  @if (mensaje()) { <div class="feedback success" role="status"><i class="bx bx-check-circle"></i>{{ mensaje() }}</div> }
+  @if (error()) { <div class="feedback error" role="alert"><i class="bx bx-error-circle"></i><span>{{ error() }}</span><button type="button" (click)="cargar()">Reintentar</button></div> }
+
+  <section class="history-card">
+    <div class="section-heading"><div><h2>Notificaciones registradas</h2><p>Las alertas resueltas se conservan como parte del historial.</p></div></div>
+    @if (cargando()) {
+      <div class="skeleton-list">@for (item of [1,2,3,4]; track item) { <div><span></span><strong></strong><small></small></div> }</div>
+    } @else if (datos()?.resultados?.length) {
+      <ul class="notification-list">
+        @for (notificacion of datos()!.resultados; track notificacion.id_notificacion) {
+          <li [class.unread]="!notificacion.leida" [class.resolved]="!notificacion.vigente">
+            <span class="notification-icon {{ notificacion.nivel }}"><i class="bx {{ icono(notificacion.tipo) }}"></i></span>
+            <div class="notification-content">
+              <div class="notification-title"><strong>{{ notificacion.titulo }}</strong>@if (!notificacion.leida) { <span class="new-badge">Nueva</span> }@if (!notificacion.vigente) { <span class="resolved-badge">Resuelta</span> }</div>
+              <p>{{ notificacion.mensaje }}</p>
+              <div class="meta"><span>{{ etiquetaTipo(notificacion.tipo) }}</span><span>{{ notificacion.fecha_creacion | date:'dd/MM/yyyy, HH:mm' }}</span></div>
+            </div>
+            <div class="row-actions">
+              @if (!notificacion.leida) { <button type="button" class="icon-button" title="Marcar como leída" (click)="marcarLeida(notificacion)" [disabled]="procesando()"><i class="bx bx-check"></i></button> }
+              @if (notificacion.ruta) { <button type="button" class="open-button" (click)="abrir(notificacion)">Abrir <i class="bx bx-right-arrow-alt"></i></button> }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (!error()) {
+      <div class="empty-state"><i class="bx bx-bell-off"></i><strong>No hay notificaciones</strong><p>No se encontraron registros con los filtros seleccionados.</p></div>
+    }
+  </section>
+
+  @if ((datos()?.paginacion?.total || 0) > 0) {
+    <footer class="pagination"><span>Página {{ pagina() }} de {{ datos()!.paginacion.total_paginas }} · {{ datos()!.paginacion.total }} registros</span><div><button type="button" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 1">Anterior</button><button type="button" (click)="irPagina(pagina() + 1)" [disabled]="pagina() === datos()!.paginacion.total_paginas">Siguiente</button></div></footer>
+  }
+</section>
+
+@if (dialogo(); as d) { <app-action-dialog [title]="d.title" [message]="d.message" [type]="d.type" [confirmText]="d.confirmText" [cancelText]="d.cancelText" [loading]="procesando()" (accepted)="aceptarDialogo()" (cancelled)="cerrarDialogo()"></app-action-dialog> }

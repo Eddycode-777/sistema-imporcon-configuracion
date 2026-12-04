@@ -1,0 +1,143 @@
+<section class="mx-auto grid w-full max-w-[1500px] gap-5 p-4 font-sans text-slate-800 lg:p-6">
+  <header class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+      <p class="m-0 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-blue-600">Gestión comercial</p>
+      <h1 class="mt-1 text-[1.55rem] font-[750] leading-tight text-slate-900">Clientes</h1>
+      <p class="mt-1 text-[0.82rem] text-slate-500">Identidad, contacto, clasificación y condiciones comerciales.</p>
+    </div>
+    <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+      <button type="button" class="h-10 rounded-lg border border-slate-300 bg-white px-4 text-[0.8rem] font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300" (click)="abrirDescuentos()">
+        <i class="bx bx-purchase-tag"></i> Configurar descuentos
+      </button>
+      <button type="button" class="h-10 rounded-lg bg-blue-600 px-4 text-[0.8rem] font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300" (click)="abrirNuevo()">
+        <i class="bx bx-plus"></i> Nuevo cliente
+      </button>
+    </div>
+  </header>
+
+  <div class="grid gap-3 md:grid-cols-3">
+    <article class="kpi-card kpi-green">
+      <div><strong>{{ metricas().activos }}</strong><span>Clientes activos</span><small>Disponibles para operaciones comerciales</small></div>
+      <i class="bx bx-user-check"></i>
+    </article>
+    <article class="kpi-card kpi-blue">
+      <div><strong>{{ metricas().fijos }}</strong><span>Clientes fijos</span><small>Clasificación decidida por la Administradora</small></div>
+      <i class="bx bx-badge-check"></i>
+    </article>
+    <article class="kpi-card kpi-amber">
+      <div><strong>{{ metricas().credito_habilitado }}</strong><span>Crédito habilitado</span><small>Autorizados para evaluación en Ventas</small></div>
+      <i class="bx bx-credit-card"></i>
+    </article>
+  </div>
+
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgb(15_23_42/6%)]">
+    <form class="grid gap-3 border-b border-slate-200 p-4 lg:grid-cols-[minmax(16rem,1fr)_11rem_11rem_10rem_auto_auto] lg:items-end" (ngSubmit)="buscar()">
+      <label class="relative block">
+        <i class="bx bx-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input class="control pl-9" name="busqueda" [(ngModel)]="busqueda" placeholder="Buscar por cliente, negocio, cédula o teléfono" />
+      </label>
+      <label class="filter-label">Clasificación
+        <select class="control" name="clasificacion" [(ngModel)]="clasificacion"><option value="">Todas</option><option value="nuevo">Nuevo</option><option value="fijo">Fijo</option></select>
+      </label>
+      <label class="filter-label">Crédito
+        <select class="control" name="credito" [(ngModel)]="estadoCredito"><option value="">Cualquier estado</option><option value="habilitado">Habilitado</option><option value="suspendido">Suspendido</option></select>
+      </label>
+      <label class="filter-label">Estado
+        <select class="control" name="estado" [(ngModel)]="estado"><option value="activos">Activos</option><option value="inactivos">Inactivos</option><option value="todos">Todos</option></select>
+      </label>
+      @if(hayFiltros()){<button type="button" class="h-10 rounded-lg border border-slate-300 bg-white px-3 text-[0.78rem] font-semibold text-slate-600 hover:bg-slate-50" (click)="limpiarFiltros()">Limpiar</button>}
+      <button class="h-10 rounded-lg bg-blue-600 px-4 text-[0.78rem] font-semibold text-white hover:bg-blue-700"><i class="bx bx-filter-alt"></i> Aplicar</button>
+    </form>
+
+    @if(cargando()){
+      <div class="grid min-h-64 place-items-center text-sm text-slate-500"><span><i class="bx bx-loader-alt bx-spin mr-2"></i>Cargando clientes...</span></div>
+    }@else{
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[920px] border-collapse text-left text-[0.82rem] text-slate-600">
+          <thead class="border-b border-slate-200 bg-slate-50 text-[0.68rem] font-bold uppercase tracking-[0.06em] text-slate-500">
+            <tr><th class="px-4 py-3">Cliente</th><th class="px-4 py-3">Contacto</th><th class="px-4 py-3">Clasificación</th><th class="px-4 py-3">Crédito</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3 text-right">Acciones</th></tr>
+          </thead>
+          <tbody>
+            @for(cliente of clientes(); track cliente.id_cliente){
+              <tr class="border-b border-slate-100 transition hover:bg-slate-50/85 last:border-0">
+                <td class="px-4 py-3.5"><div class="flex items-center gap-3"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-xs font-bold text-blue-700">{{iniciales(cliente.nombre_completo)}}</span><div><strong class="block font-semibold text-slate-800">{{cliente.nombre_completo}}</strong>@if(cliente.nombre_negocio){<small class="block text-[0.68rem] font-medium text-slate-500">{{cliente.nombre_negocio}}</small>}<small class="block text-[0.68rem] text-slate-500">{{cliente.ci || 'Cédula pendiente'}}</small></div></div></td>
+                <td class="px-4 py-3.5"><span class="block">{{cliente.telefono || 'Teléfono pendiente'}}</span><small class="text-[0.68rem] text-slate-500">{{cliente.correo || 'Sin correo registrado'}}</small></td>
+                <td class="px-4 py-3.5"><span class="status" [class.status-fixed]="cliente.clasificacion==='fijo'">{{cliente.clasificacion==='fijo'?'Fijo':'Nuevo'}}</span></td>
+                <td class="px-4 py-3.5"><span class="status" [class.status-enabled]="cliente.estado_credito==='habilitado'" [class.status-suspended]="cliente.estado_credito==='suspendido'">{{cliente.estado_credito==='habilitado'?'Habilitado':'Suspendido'}}</span></td>
+                <td class="px-4 py-3.5"><span class="status" [class.status-active]="cliente.activo" [class.status-inactive]="!cliente.activo">{{cliente.activo?'Activo':'Inactivo'}}</span></td>
+                <td class="px-4 py-3.5 text-right"><button type="button" class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-[0.72rem] font-semibold text-slate-600 hover:bg-slate-50" (click)="abrirDetalle(cliente.id_cliente)">Ver ficha</button></td>
+              </tr>
+            }@empty{
+              <tr><td colspan="6"><div class="grid min-h-64 place-items-center px-6 text-center"><div><i class="bx bx-group text-3xl text-slate-300"></i><h3 class="mt-2 text-sm font-semibold text-slate-700">No hay clientes para mostrar</h3><p class="mt-1 text-xs text-slate-500">Registra un cliente o cambia los filtros actuales.</p></div></div></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <footer class="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-[0.72rem] text-slate-500 sm:flex-row">
+      <span>Mostrando {{rangoInicio()}}–{{rangoFin()}} de {{total()}} clientes</span>
+      <div class="flex items-center gap-2"><button type="button" class="page-button" [disabled]="pagina()===1" (click)="irPagina(pagina()-1)">Anterior</button><span class="rounded-md bg-blue-600 px-3 py-2 font-semibold text-white">{{pagina()}}</span><button type="button" class="page-button" [disabled]="pagina()===totalPaginas()" (click)="irPagina(pagina()+1)">Siguiente</button></div>
+    </footer>
+  </section>
+
+  @if(panel()==='formulario'){
+    <div class="modal-backdrop" (click)="cerrarPanel()">
+      <section class="modal-panel max-w-3xl" role="dialog" aria-modal="true" aria-labelledby="cliente-form-title" (click)="$event.stopPropagation()">
+        <header class="modal-header"><span class="modal-icon"><i class="bx bx-user-plus"></i></span><div class="min-w-0 flex-1"><h2 id="cliente-form-title">{{editandoId?'Editar cliente':'Nuevo cliente'}}</h2><p>{{editandoId?'Corrige los datos sin alterar sus operaciones anteriores.':'Busca coincidencias antes de crear una ficha nueva.'}}</p></div><button type="button" class="icon-button" (click)="cerrarPanel()" aria-label="Cerrar"><i class="bx bx-x"></i></button></header>
+        <form class="modal-body grid gap-4 md:grid-cols-2" (ngSubmit)="guardarCliente()">
+          <label class="field">Nombre completo <input class="control" name="nombre" [(ngModel)]="formulario.nombre_completo" required /></label>
+          <label class="field">Nombre del negocio <input class="control" name="nombre_negocio" [(ngModel)]="formulario.nombre_negocio" placeholder="Opcional" /></label>
+          <label class="field">Cédula de identidad <input class="control" name="ci" [(ngModel)]="formulario.ci" placeholder="Puede completarse después" /></label>
+          <label class="field">Teléfono o celular <input class="control" name="telefono" [(ngModel)]="formulario.telefono" /></label>
+          <label class="field">Correo electrónico <input class="control" name="correo" type="email" [(ngModel)]="formulario.correo" placeholder="Opcional" /></label>
+          <label class="field">Clasificación <select class="control" name="clasificacion_form" [(ngModel)]="formulario.clasificacion"><option value="nuevo">Nuevo</option><option value="fijo">Fijo</option></select></label>
+          @if(!editandoId){<div class="md:col-span-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900"><i class="bx bx-info-circle mr-1"></i>El cliente se registrará con crédito suspendido y la política estándar de 2 créditos activos y Bs 5.000 de deuda máxima. La autorización se realiza posteriormente desde su ficha.</div>}
+          <div class="md:col-span-2 border-t border-slate-200 pt-3"><h3 class="text-sm font-semibold text-slate-800">Contacto de referencia opcional</h3><p class="mt-1 text-xs text-slate-500">Si registras una referencia, completa nombre y teléfono.</p></div>
+          <label class="field">Nombre de referencia <input class="control" name="ref_nombre" [(ngModel)]="formulario.referencia_nombre" /></label>
+          <label class="field">Teléfono de referencia <input class="control" name="ref_telefono" [(ngModel)]="formulario.referencia_telefono" /></label>
+          <label class="field md:col-span-2">Relación <input class="control" name="ref_relacion" [(ngModel)]="formulario.referencia_relacion" placeholder="Ej.: hermana, amigo, compañero" /></label>
+          <label class="field md:col-span-2">Observaciones comerciales <textarea class="control min-h-24" name="observaciones" [(ngModel)]="formulario.observaciones"></textarea></label>
+
+          @if(!editandoId){
+            <div class="md:col-span-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900"><div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center"><span><i class="bx bx-search-alt mr-1"></i>Comprueba si la persona ya tiene una ficha, incluso inactiva.</span><button type="button" class="rounded-lg border border-blue-300 bg-white px-3 py-2 font-semibold text-blue-700" (click)="verificarCoincidencias()" [disabled]="guardando()">Verificar coincidencias</button></div></div>
+            @if(coincidencias().length){<div class="md:col-span-2 rounded-lg border border-amber-300 bg-amber-50 p-3"><strong class="text-xs text-amber-900">Encontramos posibles coincidencias</strong><div class="mt-2 grid gap-2">@for(c of coincidencias();track c.id_cliente){<div class="flex items-center justify-between rounded-lg border border-amber-200 bg-white p-2 text-xs"><span><b>{{c.nombre_completo}}</b>@if(c.nombre_negocio){<br>{{c.nombre_negocio}}}<br>{{c.ci||'Sin cédula'}} · {{c.telefono||'Sin teléfono'}} · {{c.activo?'Activo':'Inactivo'}}</span><button type="button" class="text-blue-600" (click)="abrirDetalle(c.id_cliente)">Ver ficha</button></div>}</div><p class="mt-2 text-[0.7rem] text-amber-800">No se fusionará ningún cliente automáticamente. Una cédula duplicada será rechazada.</p></div>}
+          }
+
+          <footer class="modal-actions md:col-span-2"><button type="button" class="secondary-button" (click)="cerrarPanel()">Cancelar</button>@if(!editandoId&&coincidencias().length){<button type="button" class="secondary-button" (click)="crearDeTodosModos()" [disabled]="guardando()">Crear de todos modos</button>}@else{<button class="primary-button" [disabled]="guardando()">{{editandoId?'Guardar cambios':'Guardar cliente'}}</button>}</footer>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if(panel()==='detalle' && detalle(); as cliente){
+    <div class="modal-backdrop" (click)="cerrarPanel()">
+      <section class="modal-panel max-w-4xl" role="dialog" aria-modal="true" aria-labelledby="cliente-detail-title" (click)="$event.stopPropagation()">
+        <header class="modal-header"><span class="grid h-11 w-11 place-items-center rounded-lg bg-blue-50 text-sm font-bold text-blue-700">{{iniciales(cliente.nombre_completo)}}</span><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h2 id="cliente-detail-title">{{cliente.nombre_completo}}</h2><span class="status" [class.status-active]="cliente.activo" [class.status-inactive]="!cliente.activo">{{cliente.activo?'Activo':'Inactivo'}}</span></div><p>@if(cliente.nombre_negocio){<span class="font-medium text-slate-600">{{cliente.nombre_negocio}} · </span>}Cliente #{{cliente.id_cliente}} · registrado {{cliente.fecha_creacion|date:'dd/MM/yyyy'}}</p></div><button type="button" class="icon-button" (click)="cerrarPanel()" aria-label="Cerrar"><i class="bx bx-x"></i></button></header>
+        <div class="modal-body grid gap-4">
+          <div class="flex flex-wrap gap-2"><button type="button" class="primary-button" (click)="abrirEdicion(cliente)"><i class="bx bx-edit"></i> Editar datos</button><button type="button" class="secondary-button" (click)="prepararCredito(cliente)">{{cliente.estado_credito==='habilitado'?'Suspender crédito':'Habilitar crédito'}}</button><button type="button" class="secondary-button" (click)="prepararLimites(cliente)"><i class="bx bx-slider-alt"></i> Modificar límites</button><button type="button" class="secondary-button" [class.danger-button]="cliente.activo" (click)="prepararEstado(cliente)">{{cliente.activo?'Desactivar cliente':'Reactivar cliente'}}</button></div>
+          <div class="grid gap-3 md:grid-cols-3">
+            <article class="detail-card"><span>Identificación</span><strong>{{cliente.ci||'Cédula pendiente'}}</strong><small>{{cliente.telefono||'Teléfono pendiente'}}<br>{{cliente.correo||'Sin correo registrado'}}</small></article>
+            <article class="detail-card"><span>Condición comercial</span><strong>{{cliente.clasificacion==='fijo'?'Cliente fijo':'Cliente nuevo'}}</strong><small>Crédito {{cliente.estado_credito}}<br>Hasta {{cliente.limite_creditos_activos}} créditos · Bs {{cliente.limite_credito_bs|number:'1.2-2'}}</small></article>
+            <article class="detail-card"><span>Referencia personal</span><strong>{{cliente.referencia_nombre||'Sin referencia'}}</strong><small>@if(cliente.referencia_nombre){ {{cliente.referencia_telefono}} · {{cliente.referencia_relacion||'Relación no indicada'}} }@else{ Opcional }</small></article>
+          </div>
+          <section class="rounded-xl border border-slate-200 bg-white p-4"><h3 class="text-sm font-semibold text-slate-800">Observaciones comerciales</h3><p class="mt-2 text-[0.8rem] leading-relaxed text-slate-600">{{cliente.observaciones||'Sin observaciones registradas.'}}</p></section>
+          <section><div class="mb-3"><h3 class="text-sm font-semibold text-slate-800">Compras, crédito y saldos</h3><p class="mt-1 text-xs text-slate-500">Estos datos se conectarán desde Ventas y Cobros, sin duplicarlos en Clientes.</p></div><div class="grid gap-3 md:grid-cols-3"><article class="integration-card"><i class="bx bx-shopping-bag"></i><span>Compras</span><strong>{{cliente.integraciones.compras.mensaje}}</strong></article><article class="integration-card"><i class="bx bx-receipt"></i><span>Créditos y abonos</span><strong>{{cliente.integraciones.creditos_y_abonos.mensaje}}</strong></article><article class="integration-card"><i class="bx bx-wallet"></i><span>Saldo pendiente</span><strong>{{cliente.integraciones.saldo.mensaje}}</strong></article></div></section>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if((panel()==='credito'||panel()==='estado') && detalle(); as cliente){
+    <div class="modal-backdrop" (click)="volverDetalle()"><section class="modal-panel max-w-lg" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header class="modal-header"><span class="modal-icon"><i [class]="panel()==='credito'?'bx bx-credit-card':'bx bx-user-check'"></i></span><div class="flex-1"><h2>{{panel()==='credito'?(accionCredito==='habilitado'?'Habilitar crédito':'Suspender crédito'):(accionActivo?'Reactivar cliente':'Desactivar cliente')}}</h2><p>{{cliente.nombre_completo}}</p></div><button type="button" class="icon-button" (click)="volverDetalle()"><i class="bx bx-x"></i></button></header><form class="modal-body grid gap-4" (ngSubmit)="panel()==='credito'?confirmarCredito():confirmarEstado()"><div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">@if(panel()==='credito'){Suspender el crédito no impide ventas al contado ni abonos. Al habilitarlo se aplicarán los límites vigentes: {{cliente.limite_creditos_activos}} créditos activos y Bs {{cliente.limite_credito_bs|number:'1.2-2'}} de deuda máxima.}@else{Desactivar conserva compras, deudas, abonos e historial del cliente.}</div><label class="field">Motivo del cambio<textarea class="control min-h-24" name="motivo" [(ngModel)]="accionMotivo" required></textarea></label><footer class="modal-actions"><button type="button" class="secondary-button" (click)="volverDetalle()">Cancelar</button><button class="primary-button" [disabled]="guardando()">Confirmar cambio</button></footer></form></section></div>
+  }
+
+  @if(panel()==='limites' && detalle(); as cliente){
+    <div class="modal-backdrop" (click)="volverDetalle()"><section class="modal-panel max-w-lg" role="dialog" aria-modal="true" aria-labelledby="limites-credito-title" (click)="$event.stopPropagation()"><header class="modal-header"><span class="modal-icon"><i class="bx bx-slider-alt"></i></span><div class="flex-1"><h2 id="limites-credito-title">Modificar límites de crédito</h2><p>{{cliente.nombre_completo}}</p></div><button type="button" class="icon-button" (click)="volverDetalle()"><i class="bx bx-x"></i></button></header><form class="modal-body grid gap-4 sm:grid-cols-2" (ngSubmit)="confirmarLimites()"><div class="sm:col-span-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900"><strong>Política estándar:</strong> 2 créditos activos y Bs 5.000. Se permiten excepciones justificadas hasta Bs 10.000.</div><label class="field">Máximo de créditos activos<input class="control" name="limite_creditos_activos" type="number" min="1" max="100" step="1" [(ngModel)]="limiteCreditosActivos" required /></label><label class="field">Deuda máxima (Bs)<input class="control" name="limite_credito_bs" type="number" min="0.01" max="10000" step="0.01" [(ngModel)]="limiteCreditoBs" required /><small>Tope permitido: Bs 10.000.</small></label><label class="field sm:col-span-2">Motivo de la excepción<textarea class="control min-h-24" name="limite_motivo" [(ngModel)]="limiteMotivo" placeholder="Ej.: buen historial de pagos y autorización de la propietaria" required></textarea></label><footer class="modal-actions sm:col-span-2"><button type="button" class="secondary-button" (click)="volverDetalle()">Cancelar</button><button class="primary-button" [disabled]="guardando()">Guardar límites</button></footer></form></section></div>
+  }
+
+  @if(panel()==='descuentos' && descuentos; as configuracion){
+    <div class="modal-backdrop" (click)="cerrarPanel()"><section class="modal-panel max-w-xl" role="dialog" aria-modal="true" aria-labelledby="descuentos-title" (click)="$event.stopPropagation()"><header class="modal-header"><span class="modal-icon"><i class="bx bx-purchase-tag"></i></span><div class="flex-1"><h2 id="descuentos-title">Descuentos habituales</h2><p>Ventas podrá proponer estos porcentajes según la clasificación.</p></div><button type="button" class="icon-button" (click)="cerrarPanel()"><i class="bx bx-x"></i></button></header><form class="modal-body grid gap-4 sm:grid-cols-2" (ngSubmit)="guardarDescuentos()"><label class="field">Cliente nuevo (%)<input class="control" name="descuento_nuevo" type="number" min="0" max="50" step="0.01" [(ngModel)]="descuentoNuevo" required /></label><label class="field">Cliente fijo (%)<input class="control" name="descuento_fijo" type="number" min="0" max="50" step="0.01" [(ngModel)]="descuentoFijo" required /></label><div class="sm:col-span-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900"><i class="bx bx-info-circle mr-1"></i>Máximo técnico visible: {{configuracion.maximo}} %. Cambiar estos valores no modifica ventas confirmadas anteriormente.</div><footer class="modal-actions sm:col-span-2"><button type="button" class="secondary-button" (click)="cerrarPanel()">Cancelar</button><button class="primary-button" [disabled]="guardando()">Guardar porcentajes</button></footer></form></section></div>
+  }
+  @if(dialogo();as dialog){<app-action-dialog [title]="dialog.title" [message]="dialog.message" [type]="dialog.type" [confirmText]="dialog.confirmText" [cancelText]="dialog.cancelText" [loading]="procesandoDialogo()" (accepted)="aceptarDialogo()" (cancelled)="cerrarDialogo()" />}
+</section>

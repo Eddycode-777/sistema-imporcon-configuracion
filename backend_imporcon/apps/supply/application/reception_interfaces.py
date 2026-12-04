@@ -1,0 +1,36 @@
+from abc import ABC, abstractmethod
+
+
+class IRepositorioRecepcion(ABC):
+    @abstractmethod
+    def bloquear(self, id_recepcion): ...
+
+    @abstractmethod
+    def id_por_pedido(self, id_pedido): ...
+
+    @abstractmethod
+    def obtener(self, id_recepcion): ...
+
+    @abstractmethod
+    def registrar_conteo(self, id_recepcion, cajas, usuario_id, motivo, ahora): ...
+
+    @abstractmethod
+    def crear_incidencia(self, id_recepcion, datos, usuario_id, ahora): ...
+
+    @abstractmethod
+    def actualizar_incidencia(self, id_incidencia, datos, usuario_id, motivo, ahora): ...
+
+    @abstractmethod
+    def rectificar_incidencia_finalizada(self, id_incidencia, datos, usuario_id, motivo, ahora): ...
+
+    @abstractmethod
+    def linea_tiene_ingreso(self, linea_id): ...
+
+    @abstractmethod
+    def anular_incidencia(self, id_incidencia, motivo, usuario_id, ahora): ...
+
+    @abstractmethod
+    def finalizar(self, id_recepcion, usuario_id, ahora): ...
+
+    @abstractmethod
+    def reabrir(self, id_recepcion, motivo, usuario_id, ahora): ...

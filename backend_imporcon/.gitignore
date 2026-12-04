@@ -1,0 +1,67 @@
+# =============================================
+# BACKEND - Django / Python
+# =============================================
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Entorno virtual (NUNCA subir esto - son GBs)
+venv/
+env/
+.venv/
+ENV/
+
+# Variables de entorno (CONTIENEN CONTRASEÑAS/SECRETOS)
+.env
+.env.*
+!.env.example
+
+# Django
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+static_collected/
+
+# Logs
+logs/
+*.log
+log/
+
+# Migraciones auto-generadas (opcional, pero recomendado dejarlas)
+# Si quieres ignorarlas descomenta la siguiente línea:
+# */migrations/*.py (excepto __init__.py)
+
+# Archivos de prueba locales
+test_procesar.py
+fix_user.py
+crear_admin.py
+
+# Coverage / Tests
+.coverage
+coverage/
+htmlcov/
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos temporales
+*.tmp
+*.bak
+*.orig
+
+# Documentos de agentes/desarrollo interno (no van al repo público)
+

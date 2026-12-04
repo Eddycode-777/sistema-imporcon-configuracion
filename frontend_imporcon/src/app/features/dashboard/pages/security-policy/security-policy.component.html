@@ -1,0 +1,121 @@
+<div class="policy-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Política de Seguridad</h2>
+      <p class="page-subtitle">Parámetros globales de seguridad del sistema — solo accesible para Administradores.</p>
+    </div>
+  </div>
+
+  <!-- Éxito / Error -->
+  <div class="alert success" *ngIf="exitoMsg()"><i class="bx bxs-check-circle"></i> {{ exitoMsg() }}</div>
+  <div class="alert error"   *ngIf="errorMsg()"><i class="bx bxs-error-circle"></i>  {{ errorMsg() }}</div>
+
+  <!-- Skeleton -->
+  <div class="policy-grid" *ngIf="cargando()">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <form [formGroup]="policyForm" (ngSubmit)="guardar()" *ngIf="!cargando()">
+    <div class="policy-grid">
+
+      <!-- Grupo: Inicio de sesión -->
+      <div class="card policy-group">
+        <div class="group-header">
+          <div class="group-icon login"><i class="bx bxs-log-in"></i></div>
+          <div>
+            <h3>Inicio de Sesión</h3>
+            <p>Controla los intentos y bloqueos de cuentas.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="policy-field">
+            <label>Máx. intentos de login</label>
+            <input type="number" formControlName="max_intentos_login" min="1">
+            <small>Intentos antes de bloquear la cuenta</small>
+          </div>
+          <div class="policy-field">
+            <label>Duración de bloqueo (min)</label>
+            <input type="number" formControlName="duracion_bloqueo_min" min="1">
+            <small>Minutos que la cuenta permanece bloqueada</small>
+          </div>
+          <div class="policy-field">
+            <label>Longitud mínima de contraseña</label>
+            <input type="number" formControlName="longitud_min_password" min="6">
+            <small>Caracteres mínimos requeridos en las contraseñas</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grupo: OTP -->
+      <div class="card policy-group">
+        <div class="group-header">
+          <div class="group-icon otp"><i class="bx bxs-shield-alt-2"></i></div>
+          <div>
+            <h3>Verificación OTP</h3>
+            <p>Configura el comportamiento del doble factor.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="policy-field">
+            <label>Vigencia del OTP (min)</label>
+            <input type="number" formControlName="vigencia_otp_min" min="1">
+            <small>Tiempo antes de que el código expire</small>
+          </div>
+          <div class="policy-field">
+            <label>Máx. intentos OTP</label>
+            <input type="number" formControlName="max_intentos_otp" min="1">
+            <small>Intentos incorrectos antes de invalidar el código</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grupo: Sesiones y Tokens -->
+      <div class="card policy-group">
+        <div class="group-header">
+          <div class="group-icon token"><i class="bx bxs-key"></i></div>
+          <div>
+            <h3>Sesiones y Tokens</h3>
+            <p>Tiempos de expiración y límites de sesión.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="policy-field">
+            <label>Máx. sesiones activas por usuario</label>
+            <input type="number" formControlName="max_sesiones_activas" min="1">
+            <small>Dispositivos simultáneos permitidos</small>
+          </div>
+          <div class="policy-field">
+            <label>Inactividad antes de expirar (min)</label>
+            <input type="number" formControlName="tiempo_inactividad_min" min="1">
+            <small>Minutos de inactividad para invalidar la sesión</small>
+          </div>
+          <div class="policy-field">
+            <label>Expiración Access Token (min)</label>
+            <input type="number" formControlName="tiempo_expiracion_access_token" min="1">
+            <small>Duración del token de acceso</small>
+          </div>
+          <div class="policy-field">
+            <label>Expiración Refresh Token (min)</label>
+            <input type="number" formControlName="tiempo_expiracion_refresh_token" min="1">
+            <small>Sesión normal (sin "Recordarme")</small>
+          </div>
+          <div class="policy-field">
+            <label>Refresh Token "Recordarme" (min)</label>
+            <input type="number" formControlName="tiempo_expiracion_refresh_token_recordarme" min="1">
+            <small>Sesión extendida con "Recordarme" activado</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón guardar -->
+    <div class="save-bar">
+      <p class="save-warning"><i class="bx bxs-error-alt"></i> Los cambios afectan a todos los usuarios activos del sistema.</p>
+      <button type="submit" class="btn-save" [disabled]="policyForm.invalid || guardando()">
+        <div class="btn-spinner" *ngIf="guardando()"></div>
+        <i class="bx bx-save" *ngIf="!guardando()"></i>
+        {{ guardando() ? 'Guardando...' : 'Guardar Política' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,127 @@
+<div class="page-header">
+  <div class="header-left">
+    <h2 class="page-title">Gestión de Usuarios</h2>
+    <p class="page-subtitle">Administra los accesos y roles del sistema.</p>
+  </div>
+  <div class="header-right">
+    <button class="btn-primary" (click)="abrirModalCrear()">
+      <i class="bx bx-plus"></i> Nuevo Usuario
+    </button>
+  </div>
+</div>
+
+<div class="card table-card">
+  <div class="card-header">
+    <div class="search-box">
+      <i class="bx bx-search"></i>
+      <input type="text" placeholder="Buscar por nombre, email o usuario..." (input)="buscar($event)">
+    </div>
+  </div>
+  
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Nombre Completo</th>
+          <th>Email</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th class="th-acciones">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="loading()">
+          <td colspan="6" class="text-center">
+            Cargando usuarios...
+          </td>
+        </tr>
+        <tr *ngIf="!loading() && usuariosFiltrados().length === 0">
+          <td colspan="6" class="text-center text-muted">
+            No se encontraron usuarios.
+          </td>
+        </tr>
+        
+        <ng-container *ngIf="!loading()">
+          <tr *ngFor="let u of usuariosPagina()">
+            <td class="font-semibold text-azul">{{ u.username }}</td>
+            <td>{{ u.nombre_completo }}</td>
+            <td class="text-muted">{{ u.email }}</td>
+            <td><span class="role-badge">{{ nombreVisibleRol(u.nombre_rol) }}</span></td>
+            <td>
+              <span class="estado-badge" 
+                    [ngClass]="{
+                      'activo': u.estado_usuario === 'ACTIVO', 
+                      'inactivo': u.estado_usuario === 'INACTIVO', 
+                      'bloqueado': u.estado_usuario === 'BLOQUEADO'
+                    }">
+                {{ u.estado_usuario | titlecase }}
+              </span>
+            </td>
+
+            <td class="td-acciones">
+              <button class="btn-tbl edit" title="Editar" (click)="abrirModalEditar(u)">
+                <i class="bx bxs-edit"></i>
+              </button>
+              
+              <button class="btn-tbl" 
+                      [ngClass]="u.estado_usuario === 'ACTIVO' ? 'text-red' : 'text-green'" 
+                      [title]="u.estado_usuario === 'ACTIVO' ? 'Desactivar' : 'Activar'" 
+                      (click)="cambiarEstado(u)">
+                <i class="bx" [ngClass]="u.estado_usuario === 'ACTIVO' ? 'bx-user-x' : 'bx-user-check'"></i>
+              </button>
+              
+              <button class="btn-tbl text-blue" title="Reenviar invitación" (click)="reenviarInvitacion(u)">
+                <i class="bx bx-mail-send"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="pagination" *ngIf="!loading() && totalPaginas() > 1">
+    <span class="pag-info">
+      Página {{ paginaActual() }} de {{ totalPaginas() }}
+      &nbsp;&middot;&nbsp;
+      {{ usuariosFiltrados().length }} usuarios
+    </span>
+    <div class="pag-controls">
+      <button class="pag-btn" (click)="irPagina(paginaActual() - 1)" [disabled]="paginaActual() === 1">
+        <i class="bx bx-chevron-left"></i>
+      </button>
+      <ng-container *ngFor="let p of [].constructor(totalPaginas()); let i = index">
+        <button
+          class="pag-btn pag-num"
+          [class.active]="paginaActual() === i + 1"
+          (click)="irPagina(i + 1)"
+        >{{ i + 1 }}</button>
+      </ng-container>
+      <button class="pag-btn" (click)="irPagina(paginaActual() + 1)" [disabled]="paginaActual() === totalPaginas()">
+        <i class="bx bx-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Formulario -->
+<app-user-form-modal 
+  *ngIf="modalVisible()" 
+  [usuario]="usuarioEditando()" 
+  (cerrar)="cerrarModal()" 
+  (guardado)="usuarioGuardado($event)">
+</app-user-form-modal>
+
+<app-action-dialog
+  *ngIf="dialog() as currentDialog"
+  [title]="currentDialog.title"
+  [message]="currentDialog.message"
+  [type]="currentDialog.type"
+  [confirmText]="currentDialog.confirmText"
+  [cancelText]="currentDialog.cancelText"
+  [loading]="procesandoAccion()"
+  (accepted)="aceptarDialogo()"
+  (cancelled)="cerrarDialogo()"
+></app-action-dialog>

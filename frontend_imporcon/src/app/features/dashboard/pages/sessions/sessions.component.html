@@ -1,0 +1,66 @@
+<div class="sessions-page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Sesiones Activas</h2>
+      <p class="page-subtitle">Dispositivos donde tu cuenta tiene una sesión abierta.</p>
+    </div>
+  </div>
+
+  <!-- Skeleton -->
+  <div class="sessions-grid" *ngIf="cargando()">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <!-- Lista vacía -->
+  <div class="empty-state" *ngIf="!cargando() && sesiones().length === 0">
+    <i class="bx bx-desktop"></i>
+    <p>No hay sesiones activas registradas.</p>
+  </div>
+
+  <!-- Grid de sesiones -->
+  <div class="sessions-grid" *ngIf="!cargando() && sesiones().length > 0">
+    <div class="session-card card" *ngFor="let s of sesiones()">
+      <div class="session-header">
+        <div class="browser-icon">
+          <i class="bx {{ detectarNavegador(s.user_agent).icono }}"></i>
+        </div>
+        <div class="session-info">
+          <span class="browser-name">{{ detectarNavegador(s.user_agent).nombre }}</span>
+          <span class="session-ip">
+            <i class="bx bx-map-pin"></i> {{ s.ip_origen }}
+          </span>
+        </div>
+        <span class="current-badge" *ngIf="s.es_sesion_actual">
+          <i class="bx bxs-circle"></i> Actual
+        </span>
+      </div>
+
+      <div class="session-meta">
+        <div class="meta-item">
+          <i class="bx bx-calendar-alt"></i>
+          <span>Inicio: {{ s.fecha_creacion | date:'short' }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="bx bx-time-five"></i>
+          <span>Expira: {{ s.fecha_expiracion | date:'short' }}</span>
+        </div>
+        <div class="ua-text">{{ s.user_agent }}</div>
+      </div>
+
+      <div class="session-footer">
+        <button class="btn-revoke"
+          [disabled]="revocando() === s.id_token || s.es_sesion_actual"
+          [class.loading]="revocando() === s.id_token"
+          (click)="revocarSesion(s.id_token)"
+          [title]="s.es_sesion_actual ? 'No puedes cerrar tu sesión actual desde aquí' : 'Cerrar esta sesión'">
+          <div class="btn-spinner" *ngIf="revocando() === s.id_token"></div>
+          <i class="bx bx-log-out" *ngIf="revocando() !== s.id_token"></i>
+          {{ revocando() === s.id_token ? 'Cerrando...' : s.es_sesion_actual ? 'Sesión actual' : 'Cerrar sesión' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+@if(dialogo();as dialog){<app-action-dialog [title]="dialog.title" [message]="dialog.message" [type]="dialog.type" [confirmText]="dialog.confirmText" [cancelText]="dialog.cancelText" [loading]="procesandoDialogo()" (accepted)="aceptarDialogo()" (cancelled)="cerrarDialogo()" />}

@@ -1,0 +1,24 @@
+.fields select,
+.fields textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fff;
+  color: #1e293b;
+  font: 13px inherit;
+}
+
+.fields select { height: 42px; }
+.fields textarea { min-height: 76px; padding: 10px; resize: vertical; }
+.fields select:focus-visible,
+.fields textarea:focus-visible { outline: 3px solid rgba(30,86,192,.22); outline-offset: 2px; border-color: #1e56c0; }
+.comment-field { grid-column: span 2; }
+.unavailable { display: flex; min-height: 42px; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; color: #9a3412; font-size: 11px; }
+.unavailable i { font-size: 18px; }
+.quote-calculation { display: grid; align-content: center; gap: 2px; min-height: 42px; padding: 7px 10px; border: 1px solid #bfdbfe; border-radius: 8px; background: #eff6ff; }
+.quote-calculation > span { color: #475569; font-size: 9px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+.quote-calculation strong { color: #1d4ed8; font-size: 14px; }
+.quote-calculation small { color: #64748b; font-size: 9px; }
+
+@media (max-width: 680px) { .comment-field { grid-column: auto; } }

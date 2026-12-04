@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Estilos globales base adicionales si se requieren */
+body {
+  @apply font-inter text-brand-slate bg-brand-dark;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+@media print {
+  body.printing-planning * { visibility: hidden !important; }
+  body.printing-planning .planning-print-sheet,
+  body.printing-planning .planning-print-sheet * { visibility: visible !important; }
+  body.printing-planning .planning-print-sheet { position: absolute !important; inset: 0 !important; display: block !important; }
+}

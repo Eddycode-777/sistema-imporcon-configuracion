@@ -1,0 +1,52 @@
+<section class="lookup-surface mx-auto max-w-5xl space-y-4">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-[.68rem] font-bold uppercase tracking-[.08em] text-blue-600">Ventas · Consulta rápida</p>
+      <h2 class="mt-1 font-display text-2xl font-bold text-slate-900">Consultar producto</h2>
+      <p class="mt-1 text-sm text-slate-600">Escanee un código EAN-13 o Code 128 para identificar el producto y encontrarlo en el almacén.</p>
+    </div>
+    <a routerLink="/dashboard/ventas/ventas" class="secondary-button"><i class="bx bx-arrow-back"></i>Volver a ventas</a>
+  </header>
+
+  <article class="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
+    <label class="field">Código del producto
+      <div class="mt-1 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <div class="relative">
+          <i class="bx bx-barcode-reader absolute left-3 top-1/2 -translate-y-1/2 text-2xl text-blue-600"></i>
+          <input #codigoInput class="control h-12 pl-11 text-base" [(ngModel)]="codigo" (keyup.enter)="buscar()" autocomplete="off" placeholder="Escanee aquí">
+        </div>
+        <button class="primary-button h-12" [disabled]="cargando()" (click)="buscar()"><i class="bx bx-search"></i>{{cargando()?'Buscando…':'Consultar'}}</button>
+        <button class="secondary-button h-12" (click)="limpiar()">Limpiar</button>
+      </div>
+    </label>
+    <p class="mt-2 text-xs text-slate-500">El campo queda listo automáticamente para la siguiente lectura.</p>
+  </article>
+
+  @if(resultado();as producto){
+    <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="grid md:grid-cols-[15rem_minmax(0,1fr)]">
+        <div class="grid min-h-56 place-items-center bg-slate-100 p-4">
+          @if(producto.imagen_url&&!imagenFallida){<img class="max-h-52 w-full object-contain" [src]="producto.imagen_url" [alt]="producto.producto_nombre" (error)="imagenFallida=true">}@else{<div class="text-center text-slate-400"><i class="bx bx-image block text-6xl"></i><span class="mt-2 block text-xs">Sin imagen registrada</span></div>}
+        </div>
+        <div class="p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><p class="text-xs font-bold uppercase tracking-wide text-blue-600">Producto identificado</p><h3 class="mt-1 font-display text-2xl font-bold text-slate-900">{{producto.producto_nombre}}</h3></div>
+            @if(!producto.producto_activo||!producto.presentacion_activa){<span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">Registro inactivo</span>}
+          </div>
+          <div class="mt-5 grid gap-3 sm:grid-cols-3">
+            <div class="lookup-detail"><span>Presentación</span><strong>{{producto.presentacion_nombre}}</strong></div>
+            <div class="lookup-detail"><span>Contenido</span><strong>{{producto.contenido}}</strong></div>
+            <div class="lookup-detail"><span>Código leído</span><strong class="break-all">{{producto.codigo}}</strong><small>{{etiquetaSimbologia(producto.simbologia)}}</small></div>
+          </div>
+          <div class="mt-5">
+            <h4 class="flex items-center gap-2 text-sm font-bold text-slate-900"><i class="bx bx-map text-lg text-blue-600"></i>Ubicación en almacén</h4>
+            @if(producto.ubicaciones.length){<div class="mt-2 grid gap-2 sm:grid-cols-2">@for(ubicacion of producto.ubicaciones;track ubicacion.referencia){<div class="rounded-xl border border-blue-200 bg-blue-50 p-3"><strong class="block text-sm text-blue-950">{{ubicacion.referencia}}</strong><span class="mt-0.5 block text-xs text-blue-800">{{ubicacion.ruta}}</span></div>}</div>}@else{<p class="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Este producto todavía no tiene una ubicación asignada.</p>}
+          </div>
+        </div>
+      </div>
+    </article>
+  }@else if(!error()&&!cargando()){
+    <div class="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-5 py-12 text-center text-slate-500"><i class="bx bx-barcode block text-6xl text-slate-300"></i><p class="mt-3 text-sm">Escanee un producto para ver su identificación y ubicación.</p></div>
+  }
+</section>
+@if(error()){<div class="toast toast-error"><i class="bx bx-error-circle text-xl"></i><span>{{error()}}</span><button (click)="error.set('')"><i class="bx bx-x"></i></button></div>}

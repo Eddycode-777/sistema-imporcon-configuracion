@@ -1,0 +1,484 @@
+:host {
+  --excel-blue: #2563eb;
+  --excel-blue-dark: #1d4ed8;
+  --excel-text: #1e293b;
+  --excel-muted: #64748b;
+  --excel-line: #e2e8f0;
+  --excel-line-strong: #cbd5e1;
+  --excel-soft: #f8fafc;
+}
+
+:is(.management-excel, .confirmed-excel) {
+  padding: 0;
+  border-color: var(--excel-line);
+  border-radius: .75rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 6%);
+
+  .excel-results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding: 1rem;
+    border-bottom: 1px solid var(--excel-line);
+    background: #fff;
+  }
+
+  .excel-results-head h2 {
+    color: #0f172a;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .excel-results-head p {
+    margin-top: .2rem;
+    color: var(--excel-muted);
+    font-size: .78rem;
+  }
+
+  .formal-list-button {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: 0 .85rem;
+    border: 1px solid var(--excel-line-strong);
+    border-radius: .55rem;
+    color: #475569;
+    background: #fff;
+    font: 650 .78rem inherit;
+    cursor: pointer;
+  }
+
+  .formal-list-button:hover {
+    color: var(--excel-blue-dark);
+    border-color: #93c5fd;
+    background: #eff6ff;
+  }
+
+  .excel-results-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--excel-line);
+    background: var(--excel-soft);
+  }
+
+  .excel-results-toolbar > div {
+    display: grid;
+    gap: .18rem;
+  }
+
+  .excel-results-toolbar strong {
+    color: var(--excel-text);
+    font-size: .82rem;
+  }
+
+  .excel-results-toolbar > div span {
+    color: var(--excel-muted);
+    font-size: .72rem;
+  }
+
+  .excel-results-toolbar label {
+    position: relative;
+    display: grid;
+    gap: .25rem;
+    color: #475569;
+    font-size: .68rem;
+    font-weight: 700;
+  }
+
+  .excel-results-toolbar select {
+    width: 12.5rem;
+    height: 2.5rem;
+    appearance: none;
+    padding: 0 2rem 0 .75rem;
+    border: 1px solid var(--excel-line-strong);
+    border-radius: .5rem;
+    color: #334155;
+    background: #fff;
+    font: 500 .78rem inherit;
+  }
+
+  .excel-results-toolbar label > i {
+    position: absolute;
+    right: .65rem;
+    bottom: .72rem;
+    color: var(--excel-muted);
+    pointer-events: none;
+  }
+
+  .excel-results-toolbar select:focus-visible,
+  .formal-list-button:focus-visible,
+  .result-action button:focus-visible {
+    border-color: var(--excel-blue);
+    outline: 2px solid rgb(37 99 235 / 20%);
+    outline-offset: 1px;
+  }
+
+  .excel-table-wrap {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .excel-results-table {
+    min-width: 720px;
+  }
+
+  .excel-results-table th {
+    padding: .75rem 1rem;
+    color: var(--excel-muted);
+    border-bottom: 1px solid var(--excel-line);
+    background: var(--excel-soft);
+    font-size: .68rem;
+  }
+
+  .excel-results-table td {
+    padding: .85rem 1rem;
+    color: #475569;
+    border-top: 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: .78rem;
+  }
+
+  .excel-results-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .excel-results-table tbody tr:hover {
+    background: rgb(248 250 252 / 85%);
+  }
+
+  .excel-results-table .result-product {
+    display: grid;
+    gap: .15rem;
+  }
+
+  .excel-results-table .result-product strong {
+    color: var(--excel-text);
+    font-size: .82rem;
+    font-weight: 650;
+  }
+
+  .excel-results-table .excel-code {
+    color: var(--excel-blue-dark) !important;
+    font-size: .68rem;
+  }
+
+  .result-action-heading,
+  .result-action {
+    width: 5rem;
+    text-align: center !important;
+  }
+
+  .result-action button {
+    display: inline-grid;
+    width: 2rem;
+    min-height: 2rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+    color: var(--excel-muted);
+    background: transparent;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .result-action button:hover {
+    color: var(--excel-blue-dark);
+    border-color: #dbeafe;
+    background: #eff6ff;
+  }
+
+  .excel-pagination {
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--excel-line);
+    background: var(--excel-soft);
+  }
+
+  .excel-pagination div { align-items: center; }
+
+  .excel-pagination button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .2rem;
+  }
+
+  .excel-pagination .page-current {
+    min-width: 6.5rem;
+    color: var(--excel-muted);
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+.excel-modal-backdrop {
+  position: fixed;
+  z-index: 1300;
+  inset: 0;
+  background: rgb(15 23 42 / 48%);
+  backdrop-filter: blur(2px);
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) {
+  position: fixed;
+  z-index: 1301;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: min(78vh, 42rem);
+  overflow: hidden;
+  border: 1px solid var(--excel-line);
+  border-radius: .65rem;
+  background: #fff;
+  box-shadow: 0 20px 55px rgb(15 23 42 / 22%);
+  transform: translate(-50%, -50%);
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) > header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--excel-line);
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) > header > div:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: .1rem;
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) > header span {
+  color: var(--excel-blue-dark);
+  font-size: .68rem;
+  font-weight: 750;
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) > header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) > header p {
+  margin: 0;
+  color: var(--excel-muted);
+  font-size: .72rem;
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) > header > button {
+  display: grid;
+  width: 2rem;
+  min-height: 2rem;
+  margin-left: auto;
+  place-items: center;
+  border: 0;
+  border-radius: .45rem;
+  color: var(--excel-muted);
+  background: transparent;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) > header > button:hover {
+  color: var(--excel-text);
+  background: var(--excel-soft);
+}
+
+.excel-modal-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: .65rem;
+  color: var(--excel-blue-dark);
+  background: #eff6ff;
+  font-size: 1.3rem;
+}
+
+.excel-detail-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--excel-line);
+  background: var(--excel-soft);
+}
+
+.excel-detail-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.excel-detail-status small {
+  color: var(--excel-muted);
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.excel-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 0;
+  padding: 1rem;
+}
+
+.excel-detail-grid > div {
+  display: grid;
+  gap: .25rem;
+  padding: .75rem;
+  border: 1px solid var(--excel-line);
+  border-radius: .55rem;
+  background: var(--excel-soft);
+}
+
+.excel-detail-grid dt {
+  color: var(--excel-muted);
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.excel-detail-grid dd {
+  margin: 0;
+  color: var(--excel-text);
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.excel-source-detail {
+  margin: 0 1rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--excel-line);
+  border-radius: .55rem;
+}
+
+.excel-source-detail h3 {
+  margin: 0;
+  padding: .65rem .75rem;
+  color: var(--excel-text);
+  border-bottom: 1px solid var(--excel-line);
+  background: var(--excel-soft);
+  font-size: .75rem;
+}
+
+.excel-source-detail div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .6rem .75rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: .72rem;
+}
+
+.excel-source-detail div:last-child { border-bottom: 0; }
+.excel-source-detail span { color: var(--excel-text); font-weight: 650; }
+.excel-source-detail small { color: var(--excel-muted); }
+.excel-source-detail p { padding: .75rem; }
+
+:is(.excel-readonly-modal, .formal-list-modal) > footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: .75rem 1rem;
+  border-top: 1px solid var(--excel-line);
+  background: #fff;
+}
+
+:is(.excel-readonly-modal, .formal-list-modal) > footer button {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--excel-line-strong);
+  border-radius: .55rem;
+  color: #475569;
+  background: #fff;
+  font: 650 .78rem inherit;
+  cursor: pointer;
+}
+
+.formal-list-modal {
+  width: min(54rem, calc(100vw - 2rem));
+}
+
+.formal-list-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.formal-list-scroll table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.formal-list-scroll th {
+  padding: .75rem 1rem;
+  color: var(--excel-muted);
+  border-bottom: 1px solid var(--excel-line);
+  background: var(--excel-soft);
+  text-align: left;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.formal-list-scroll td {
+  padding: .85rem 1rem;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: .78rem;
+}
+
+.formal-list-scroll td:first-child {
+  display: grid;
+  gap: .15rem;
+}
+
+.formal-list-scroll td strong { color: var(--excel-blue-dark); font-size: .68rem; }
+.formal-list-scroll td span { color: var(--excel-text); font-weight: 650; }
+
+@media (max-width: 680px) {
+  :is(.management-excel, .confirmed-excel) {
+    .excel-results-head,
+    .excel-results-toolbar {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .formal-list-button,
+    .excel-results-toolbar select {
+      width: 100%;
+    }
+  }
+
+  :is(.excel-readonly-modal, .formal-list-modal) {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 88vh;
+    border-radius: .9rem .9rem 0 0;
+    transform: none;
+  }
+
+  .excel-detail-grid { grid-template-columns: 1fr; }
+  .excel-source-detail div { align-items: flex-start; flex-direction: column; gap: .15rem; }
+}

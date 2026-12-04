@@ -1,0 +1,133 @@
+<a class="back" [routerLink]="['/dashboard/importaciones/pedidos',id]" aria-label="Volver al pedido" title="Volver al pedido"><span aria-hidden="true">&lt;&lt;</span></a>
+<header>
+  <div class="page-title">
+    <span class="eyebrow">Confirmación final del pedido</span>
+    <h1>Confirmar datos del agente</h1>
+    <p>Carga el archivo Excel final enviado por el agente de compra para comprobar los productos y confirmar los datos reales del pedido.</p>
+    <button type="button" class="quiet print-list" (click)="imprimirListaFormal()">Descargar lista formal</button>
+  </div>
+  <ol aria-label="Pasos de confirmación">
+    <li [class.active]="paso()===1">Archivo final</li>
+    <li [class.active]="paso()===2">Pestañas</li>
+    <li [class.active]="paso()===3">Conciliar</li>
+    <li [class.active]="paso()===4">Confirmar</li>
+  </ol>
+</header>
+
+@if(error()){<div class="notice" role="alert">{{error()}}</div>}
+
+@if(paso()===1){
+  <section class="card upload">
+    <label for="excel"><strong>Selecciona el Excel final enviado por el agente</strong><span>Solo .xlsx, hasta 20 MB. El sistema lo comparará con la planificación antes de confirmar el pedido.</span></label>
+    <input id="excel" type="file" accept=".xlsx" (change)="elegir($event)">
+    @if(archivo){<p class="file">{{archivo.name}}</p>}
+    <button (click)="analizar()" [disabled]="!archivo||cargando()">Analizar archivo</button>
+  </section>
+}
+
+@if(paso()===2){
+  <section class="card">
+    <div class="section-title"><div><h2>Pestañas identificadas</h2><p>Incluye las pestañas necesarias. El tipo detectado solo debe cambiarse si el sistema se equivocó.</p></div></div>
+    <div class="sheets">
+      @for(p of pestanasIdentificadas(); track p.nombre){
+        <article>
+          <label class="toggle"><input type="checkbox" [(ngModel)]="decisionesPestanas[p.nombre].incluir"><span><b>{{p.nombre}}</b><small>{{nombreTipoPestana(p.tipo_sugerido)}}</small></span></label>
+          <select [(ngModel)]="decisionesPestanas[p.nombre].tipo" [disabled]="!decisionesPestanas[p.nombre].incluir">
+            <option value="">Elegir tipo</option>
+            <option value="packing_list">Packing list</option>
+            <option value="invoice">Invoice</option>
+            <option value="cotizacion_interna">Cotización interna RMB</option>
+            <option value="estado">Estado de mercadería</option>
+          </select>
+        </article>
+      }
+      @if(!pestanasIdentificadas().length){<div class="empty-sheets">No se identificaron pestañas. Selecciona manualmente el tipo de las que quieras incluir.</div>}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Datos del contenedor</h2>
+    <div class="fields">
+      <label>Código *<input [(ngModel)]="encabezado.codigo_contenedor"></label>
+      <label>Sello *<input [(ngModel)]="encabezado.numero_sello"></label>
+      <label>Tipo<select [(ngModel)]="encabezado.tipo_contenedor"><option value="">Sin especificar</option><option value="10HQ">10 HQ</option><option value="20HQ">20 HQ</option><option value="30HQ">30 HQ</option><option value="40HQ">40 HQ</option></select></label>
+      <label>Buque / viaje *<input [(ngModel)]="encabezado.buque"></label>
+      <label>Puerto de origen *<input [(ngModel)]="encabezado.puerto_origen"></label>
+      <label>Puerto de destino *<input [(ngModel)]="encabezado.puerto_destino"></label>
+      <label>Invoice<input [(ngModel)]="encabezado.numero_invoice"></label>
+      <label>ETD<input type="date" [(ngModel)]="encabezado.fecha_partida"></label>
+      <label>ETA<input type="date" [(ngModel)]="encabezado.fecha_estimada_llegada"></label>
+    </div>
+    <div class="actions"><button class="quiet" (click)="paso.set(1)">Atrás</button><button (click)="preparar()" [disabled]="cargando()">Preparar comparación</button></div>
+  </section>
+}
+
+@if(paso()===3){
+  <section class="card wide">
+    <div class="conciliation-heading">
+      <div>
+        <h2>Conciliación por producto recibido</h2>
+        <p class="intro">Cada tarjeta reúne las filas del mismo producto encontradas en Cotización RMB, Packing List e Invoice. Compara cada detalle con la lista formal impresa y selecciona su estado manualmente.</p>
+      </div>
+    </div>
+    <div class="summary-strip">
+      <strong>{{grupos().length}} detalles para revisar</strong>
+      <span>{{sesion()?.filas?.length || 0}} filas fuente del Excel</span>
+    </div>
+    <div class="rows logical-rows">
+      @for(g of gruposPagina(); track g.clave){
+        <article [class.unplanned]="decisionesGrupos[g.clave].decision==='no_conciliada'">
+          <div class="product-summary">
+            <div class="source"><b>{{g.codigo}}</b><span class="destination">{{nombreEstado(g.estado)}}</span></div>
+            <strong>{{g.descripcion}}</strong>
+            <span>{{g.cantidad||'-'}} {{g.unidad}} · RMB {{g.precioRmb||'—'}} · FOB {{g.precioFob||'—'}}</span>
+            @if(g.proveedor){<span>Proveedor: {{g.proveedor}}</span>}
+            <div class="source-tags" aria-label="Fuentes del detalle">
+              @for(f of g.filas; track f.id_staging){
+                <span>{{nombreFuente(f.tipo_fuente)}} · {{f.pestana_origen}} · fila {{f.numero_fila_origen}}</span>
+              }
+            </div>
+          </div>
+          <label>Estado de conciliación
+            <select [(ngModel)]="decisionesGrupos[g.clave].decision">
+              <option value="">Pendiente</option>
+              <option value="conciliada">Conciliado</option>
+              <option value="no_conciliada">No conciliado</option>
+            </select>
+          </label>
+          @if(decisionesGrupos[g.clave].decision==='no_conciliada'){
+            <p class="unplanned-warning">Se importará como un producto no conciliado con la lista formal y quedará marcado para revisión.</p>
+          }
+        </article>
+      }
+    </div>
+    @if(totalPaginas()>1){
+      <nav class="pagination" aria-label="Paginación de detalles de conciliación">
+        <button type="button" class="quiet" (click)="irAPagina(paginaActual()-1)" [disabled]="paginaActual()===1">Anterior</button>
+        <span>Mostrando {{(paginaActual()-1)*tamanoPagina+1}}–{{hastaDetalleActual()}} de {{grupos().length}} detalles · Página {{paginaActual()}} de {{totalPaginas()}}</span>
+        <button type="button" class="quiet" (click)="irAPagina(paginaActual()+1)" [disabled]="paginaActual()===totalPaginas()">Siguiente</button>
+      </nav>
+    }
+    <div class="actions"><button class="quiet" (click)="paso.set(2)">Atrás</button><button (click)="conciliar()" [disabled]="cargando()">Guardar conciliación</button></div>
+  </section>
+}
+
+@if(paso()===4){
+  <section class="card confirm">
+    <span class="check">✓</span>
+    <h2>Comparación completa</h2>
+    <p>Se crearán {{grupos().length}} detalles de mercadería conservando {{sesion()?.filas?.length || 0}} referencias a las filas fuente. La confirmación vuelve a validar el pedido y se ejecuta en una sola transacción.</p>
+    <button class="danger" (click)="confirmar()" [disabled]="cargando()">Confirmar Excel y cerrar pedido</button>
+  </section>
+}
+@if (dialogo(); as dialog) {
+  <app-action-dialog
+    [title]="dialog.title"
+    [message]="dialog.message"
+    [type]="dialog.type"
+    [confirmText]="dialog.confirmText"
+    [loading]="cargando()"
+    (accepted)="aceptarDialogo()"
+    (cancelled)="cerrarDialogo()"
+  />
+}

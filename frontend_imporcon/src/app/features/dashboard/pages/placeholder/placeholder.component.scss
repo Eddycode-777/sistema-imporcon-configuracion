@@ -1,0 +1,204 @@
+:host {
+  --azul:    #2f7cdb;
+  --verde:   #22c55e;
+  --ambar:   #f59e0b;
+  --violeta: #8b5cf6;
+  --gris:    #6b7280;
+  --font-ui:    'Inter', system-ui, sans-serif;
+  --font-brand: 'Sora', 'Inter', sans-serif;
+  --tr-std:  220ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  display: block;
+}
+
+.placeholder-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 160px);
+  padding: 40px 20px;
+  animation: page-enter 320ms ease;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Card central ─────────────────────────────────────────────────────────── */
+.ph-card {
+  background: #fff;
+  border: 1px solid #e8edf3;
+  border-radius: 24px;
+  padding: 48px 40px;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 4px 24px rgba(6, 20, 40, 0.08);
+  position: relative;
+  overflow: hidden;
+  border-top: 4px solid var(--azul);
+
+  &.azul    { border-top-color: var(--azul); }
+  &.verde   { border-top-color: var(--verde); }
+  &.ambar   { border-top-color: var(--ambar); }
+  &.violeta { border-top-color: var(--violeta); }
+  &.gris    { border-top-color: var(--gris); }
+}
+
+/* Orbs decorativos */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(50px);
+}
+
+.orb-1 {
+  width: 200px;
+  height: 200px;
+  background: rgba(47,124,219,0.12);
+  top: -60px;
+  right: -60px;
+}
+
+.orb-2 {
+  width: 160px;
+  height: 160px;
+  background: rgba(45,212,191,0.10);
+  bottom: -50px;
+  left: -50px;
+}
+
+/* ── Ícono ────────────────────────────────────────────────────────────────── */
+.ph-icon-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.ph-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: rgba(47,124,219,0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+
+  i {
+    font-size: 36px;
+    color: var(--azul);
+  }
+
+  /* Halo pulsante */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 24px;
+    border: 2px solid rgba(47, 124, 219, 0.20);
+    animation: icon-pulse 2.5s ease-in-out infinite;
+  }
+}
+
+@keyframes icon-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1);    }
+  50%       { opacity: 0.4; transform: scale(1.08); }
+}
+
+/* ── Textos ───────────────────────────────────────────────────────────────── */
+.ph-title {
+  font-family: var(--font-brand);
+  font-size: 22px;
+  font-weight: 800;
+  color: #1a2332;
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
+}
+
+.ph-desc {
+  font-size: 14px;
+  color: #4b5563;
+  margin: 0 0 20px;
+  line-height: 1.6;
+}
+
+/* ── Badge "En desarrollo" ────────────────────────────────────────────────── */
+.ph-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(245,158,11,0.10);
+  border: 1px solid rgba(245,158,11,0.25);
+  margin-bottom: 28px;
+
+  span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #b45309;
+  }
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 6px #f59e0b;
+  animation: dot-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes dot-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ── Lista de features ────────────────────────────────────────────────────── */
+.ph-features {
+  background: #f0f4f8;
+  border-radius: 12px;
+  padding: 16px 20px;
+  text-align: left;
+}
+
+.features-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a94a3;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 10px;
+}
+
+.features-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    color: #1a2332;
+
+    i {
+      font-size: 16px;
+      color: var(--azul);
+      flex-shrink: 0;
+    }
+  }
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .ph-card { padding: 32px 20px; }
+  .ph-title { font-size: 18px; }
+}

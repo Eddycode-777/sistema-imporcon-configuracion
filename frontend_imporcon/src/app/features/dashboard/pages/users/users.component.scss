@@ -1,0 +1,347 @@
+/**
+ * users.component.scss
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Gestión de Usuarios — diseño consistente con el shell del dashboard.
+ * Tokens: --azul, --azul-dark, --text-primary, --text-muted, --content-bg,
+ *         --card-border, --rojo, --verde, --ambar, --violeta
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+// ── Tokens locales (fallback cuando no hereda del host padre) ──────────────
+:host {
+  display: block;
+  animation: page-in 220ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --azul:          #2f7cdb;
+  --azul-dark:     #1c4fae;
+  --azul-hover:    rgba(47, 124, 219, 0.09);
+  --verde-agua:    #2dd4bf;
+  --verde:         #22c55e;
+  --ambar:         #f59e0b;
+  --rojo:          #ef4444;
+  --violeta:       #8b5cf6;
+
+  --text-primary:  #1a2332;
+  --text-secondary:#4b5563;
+  --text-muted:    #8a94a3;
+
+  --content-bg:    #f0f4f8;
+  --card-bg:       #ffffff;
+  --card-border:   #e8edf3;
+
+  --font-ui:       'Inter', system-ui, -apple-system, sans-serif;
+  --font-brand:    'Sora', 'Inter', sans-serif;
+
+  --tr-fast:       160ms ease;
+  --tr-std:        220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 1. CABECERA DE PÁGINA
+// ══════════════════════════════════════════════════════════════════════════════
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 28px;
+}
+
+.page-title {
+  font-family: var(--font-brand);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 3px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+  font-weight: 400;
+}
+
+// ── Botón principal ───────────────────────────────────────────────────────────
+.btn-primary {
+  background: #1e56c0;
+  color: #fff;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background var(--tr-fast);
+  white-space: nowrap;
+
+  i { font-size: 17px; }
+
+  &:hover  { background: #163c8a; }
+  &:active { background: #0f2a62; }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 2. CARD PRINCIPAL
+// ══════════════════════════════════════════════════════════════════════════════
+.card {
+  background: var(--card-bg);
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 1px 3px rgba(6, 20, 40, 0.06), 0 1px 2px rgba(6, 20, 40, 0.04);
+  overflow: hidden;
+}
+
+// ── Cabecera de card (barra de búsqueda) ─────────────────────────────────────
+.card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--card-border);
+  background: var(--card-bg);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: var(--content-bg);
+  border-radius: 9px;
+  padding: 8px 13px;
+  width: 300px;
+  max-width: 100%;
+  border: 1.5px solid transparent;
+  transition: border-color var(--tr-fast), background var(--tr-fast), box-shadow var(--tr-fast);
+
+  &:focus-within {
+    background: #fff;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(47, 124, 219, 0.10);
+  }
+
+  i {
+    color: var(--text-muted);
+    font-size: 17px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  input {
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    color: var(--text-primary);
+
+    &::placeholder { color: var(--text-muted); }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 3. TABLA DE DATOS
+// ══════════════════════════════════════════════════════════════════════════════
+.table-wrap {
+  overflow-x: auto;
+
+  &::-webkit-scrollbar { height: 4px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    background: var(--card-border);
+    border-radius: 999px;
+  }
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+
+  // ── Encabezados ──────────────────────────────────────────────────────────
+  th {
+    text-align: left;
+    padding: 11px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    background: var(--content-bg);
+    border-bottom: 1px solid var(--card-border);
+    white-space: nowrap;
+  }
+
+  .th-acciones { text-align: center; }
+
+  // ── Celdas ───────────────────────────────────────────────────────────────
+  td {
+    padding: 13px 20px;
+    font-size: 13px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--card-border);
+    vertical-align: middle;
+  }
+
+  // ── Filas ────────────────────────────────────────────────────────────────
+  tbody tr {
+    transition: background var(--tr-fast);
+
+    &:hover { background: var(--content-bg); }
+    &:last-child td { border-bottom: none; }
+  }
+}
+
+// ── Utilidades de celda ───────────────────────────────────────────────────────
+.font-semibold { font-weight: 600; }
+.text-azul     { color: var(--azul); font-weight: 500; }
+.text-muted    { color: var(--text-muted); }
+
+.text-center {
+  text-align: center;
+  padding: 52px 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 4. BADGES (Rol y Estado)
+// ══════════════════════════════════════════════════════════════════════════════
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(139, 92, 246, 0.09);
+  color: var(--violeta, #8b5cf6);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.estado-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+
+  &.activo    { background: rgba(34, 197, 94, 0.10);  color: #15803d; }
+  &.inactivo  { background: rgba(245, 158, 11, 0.10); color: #92400e; }
+  &.bloqueado { background: rgba(239, 68, 68, 0.10);  color: #b91c1c; }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 5. BOTONES DE ACCIÓN (tabla)
+// ══════════════════════════════════════════════════════════════════════════════
+.td-acciones {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+
+.btn-tbl {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--card-border);
+  background: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: background var(--tr-fast), border-color var(--tr-fast), color var(--tr-fast);
+
+  i { font-size: 15px; }
+
+  &:hover {
+    background: var(--content-bg);
+    border-color: var(--azul);
+    color: var(--azul);
+  }
+
+  // Editar → ámbar
+  &.edit:hover {
+    border-color: var(--ambar);
+    color: var(--ambar);
+    background: rgba(245, 158, 11, 0.07);
+  }
+}
+
+// Colores de estado para bloqueo/desbloqueo y reenvío
+.text-red   { color: var(--rojo)  !important; }
+.text-green { color: #15803d      !important; }
+.text-blue  { color: var(--azul)  !important; }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 6. PAGINACIÓN
+// ══════════════════════════════════════════════════════════════════════════════
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-top: 1px solid var(--card-border);
+  background: var(--content-bg);
+}
+
+.pag-info {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pag-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pag-btn {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1.5px solid var(--card-border);
+  background: #fff;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  transition: background var(--tr-fast), border-color var(--tr-fast), color var(--tr-fast);
+
+  i { font-size: 16px; }
+
+  &:hover:not(:disabled) {
+    background: var(--content-bg);
+    border-color: var(--azul);
+    color: var(--azul);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &.active {
+    background: #1e56c0;
+    border-color: #1e56c0;
+    color: #fff;
+  }
+}
+

@@ -1,0 +1,120 @@
+<div class="login-wrapper">
+
+
+  <div class="screen">
+    <!-- ============ PANEL IZQUIERDO (MARCA) ============ -->
+    <div class="panel-brand" id="panelBrand">
+      
+      <!-- Fondo estelar cargado de forma óptima desde assets -->
+      <div class="world-dotmap"></div>
+      
+      <!-- Orbs de fondo -->
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      
+      <!-- Animaciones interactivas (Angular state) -->
+      <div class="scan-glow" [ngClass]="scanState()"></div>
+      <div class="scan-line" [ngClass]="scanState()"></div>
+
+      <div class="map-scrim"></div>
+
+      <!-- Wipe Reveal sincronizado visualmente con el escáner (usando lógica del TS) -->
+      <div class="brand-content" [class.wipe-reveal]="isWipeReveal()" [style.--reveal-delay]="revealDelay()" [style.--reveal-dur]="revealDur()">
+        <h2 class="company-name">IMPORCON S.R.L.</h2>
+        <p class="description">Líderes en la importación y comercialización de artículos para fiestas y eventos.</p>
+      </div>
+    </div>
+
+    <!-- ============ PANEL DERECHO (FORMULARIO) ============ -->
+    <div class="panel-form">
+      <div class="form-wrap">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px; height:24px;">
+            <rect x="4" y="10" width="16" height="10" rx="2.2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            <circle cx="12" cy="15" r="1.4" fill="white" stroke="none"/>
+          </svg>
+        </div>
+
+        <h1 class="title">Bienvenido</h1>
+        <p class="subtitle">Ingresa tus credenciales para acceder al sistema.</p>
+
+        <!-- Mensaje de error -->
+        <div class="error-box" [class.visible]="errorMensaje() !== null">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>{{ errorMensaje() }}</span>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+          <!-- Username -->
+          <div class="field">
+            <div class="field-input" [class.focused]="usernameInput.matches(':focus')">
+              <svg class="icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <input #usernameInput type="text" formControlName="username" placeholder="Usuario" autocomplete="username">
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="field">
+            <div class="field-input" [class.focused]="passwordInput.matches(':focus')">
+              <svg class="icon-left" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <input #passwordInput [type]="mostrarPassword() ? 'text' : 'password'" formControlName="password" placeholder="Contraseña">
+              <button type="button" class="toggle-eye" (click)="togglePasswordVisibility()">
+                <svg *ngIf="!mostrarPassword()" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0l-3.29-3.29" />
+                </svg>
+                <svg *ngIf="mostrarPassword()" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.543 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <div class="remember">
+              <label>
+                <input type="checkbox" formControlName="recordarme"> Recordarme
+              </label>
+            </div>
+            <a href="javascript:void(0)" routerLink="/recuperar-password" class="forgot">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          <!-- CAPTCHA Simulado -->
+          <div class="turnstile" [class.verified]="captchaEstado() === 'verificado'" (click)="simularCaptcha()">
+            <div class="turnstile-left">
+              <div *ngIf="captchaEstado() === 'verificando'" class="ts-spinner"></div>
+              <div *ngIf="captchaEstado() === 'verificado'" class="ts-check" style="display: flex;">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <div *ngIf="captchaEstado() === 'inactivo'" class="w-4 h-4 border-2 border-gray-300 rounded-sm"></div>
+              
+              <span class="ts-text">
+                <ng-container *ngIf="captchaEstado() === 'inactivo'">Verificar identidad</ng-container>
+                <ng-container *ngIf="captchaEstado() === 'verificando'">Verificando...</ng-container>
+                <ng-container *ngIf="captchaEstado() === 'verificado'">Verificado</ng-container>
+              </span>
+            </div>
+            <span class="ts-label">Protegido por Cloudflare</span>
+          </div>
+
+          <button type="submit" class="btn-submit" [class.loading]="cargando()" [disabled]="loginForm.invalid || captchaEstado() !== 'verificado' || cargando()">
+            <span *ngIf="!cargando()">Iniciar sesión</span>
+            <span *ngIf="cargando()">Autenticando...</span>
+            <div class="btn-spinner"></div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

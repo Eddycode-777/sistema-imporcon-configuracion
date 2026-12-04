@@ -1,0 +1,14 @@
+<main class="page">
+  <section class="card">
+    <header><span class="logo">IMPORCON</span><small>Confirmación de compra</small></header>
+    @if(cargando()){<div class="state">Cargando confirmación…</div>}
+    @else if(error()){<div class="state error"><i class="bx bx-error-circle"></i><h1>Enlace no disponible</h1><p>{{error()}}</p></div>}
+    @else if(confirmacion();as c){
+      <div class="title"><div><small>Pedido {{c.contenido.numero_pedido}}</small><h1>Confirmación N.º {{c.numero}} <span>v{{c.version}}</span></h1></div><span class="badge">{{c.estado==='enviada'?'Enviada':'Generada'}}</span></div>
+      @if(c.reemplazada_por_id){<div class="warning">Esta versión fue reemplazada por una confirmación posterior.</div>}
+      <p class="meta">Generada por {{c.contenido.responsable}} · Consulta de solo lectura</p>
+      <div class="table"><div class="row head"><span>Tipo</span><span>Producto</span><span>Cantidad</span><span>Precio RMB</span></div>@for(item of c.contenido.items_aprobados;track item['id_item']){<div class="row"><span>{{item['tipo_etiqueta']}}</span><strong>{{item['descripcion']}}</strong><span>{{item['cantidad_confirmada']}}</span><span>{{item['precio_confirmado_rmb']}}</span></div>}</div>
+      <footer><p>Este enlace no permite aprobar ni modificar productos.</p><a [href]="c.archivo_url" target="_blank"><i class="bx bx-download"></i> Descargar PDF</a></footer>
+    }
+  </section>
+</main>

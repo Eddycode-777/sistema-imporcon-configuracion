@@ -1,0 +1,434 @@
+<section class="catalog-page">
+  <header class="catalog-header">
+    <div>
+      <h2>Productos</h2>
+      <span>Identidad, presentaciones y precios de lista de cada producto.</span>
+    </div>
+    @if (esAdmin() && vista() === 'catalogo') {
+      <button type="button" class="primary" (click)="nuevoDesdeCualquierVista()"><i class="bx bx-plus"></i>Nuevo producto</button>
+    }
+  </header>
+
+  <nav class="catalog-tabs" aria-label="Secciones de productos">
+    <button type="button" [class.active]="vista() === 'catalogo'" (click)="cambiarVista('catalogo')">Productos</button>
+    <button type="button" [class.active]="vista() === 'categorias'" (click)="cambiarVista('categorias')">Categorías</button>
+    @if (esAdmin()) { <button type="button" [class.active]="vista() === 'pedido'" (click)="abrirDesdePedido()">Desde pedido</button> }
+    <button type="button" [class.active]="vista() === 'codigos'" (click)="cambiarVista('codigos')">Códigos y etiquetas</button>
+  </nav>
+
+  @if (vista() === 'catalogo') {
+    <div class="metrics">
+      <article><span>Productos activos</span><strong>{{ activos() }}</strong><i class="bx bx-package"></i></article>
+      <article><span>Precio pendiente</span><strong>{{ pendientesPrecio() }}</strong><i class="bx bx-purchase-tag"></i></article>
+      <article><span>Sin EAN-13</span><strong>{{ pendientesCodigo() }}</strong><i class="bx bx-barcode"></i><small>Dato opcional en la unidad base</small></article>
+      <article><span>Sin familia predictiva</span><strong>{{ sinFamiliaPredictiva() }}</strong><i class="bx bx-line-chart"></i><small>Productos activos por clasificar</small></article>
+    </div>
+
+    @if (panel() === 'producto') {
+      <div class="product-modal-backdrop" (click)="cerrarPanel()">
+        <form class="product-modal" role="dialog" aria-modal="true" aria-labelledby="nuevo-producto-titulo" (click)="$event.stopPropagation()" (ngSubmit)="crearProducto()">
+          <header class="product-modal-header">
+            <div class="modal-heading-icon"><i class="bx bx-package"></i></div>
+            <div><h3 id="nuevo-producto-titulo">Nuevo producto</h3><p>Registra su identidad y la unidad mínima que controlará Inventario.</p></div>
+            <button type="button" class="icon-button modal-close" aria-label="Cerrar formulario" (click)="cerrarPanel()"><i class="bx bx-x"></i></button>
+          </header>
+
+          <div class="product-modal-body">
+            <section class="modal-section identity-section">
+              <div class="modal-section-title"><i class="bx bx-id-card"></i><div><h4>Identidad y clasificación</h4><p>Los campos marcados como opcionales pueden completarse después.</p></div></div>
+              <div class="modal-fields">
+                <label><span class="field-label">Nombre identificable</span><input name="producto_nombre" [(ngModel)]="nuevoProducto.nombre" placeholder="Ej.: Peineta chica de 9 cm" required autofocus /></label>
+                <label><span class="field-label">Categoría principal</span><select name="producto_categoria_principal" [(ngModel)]="nuevoProducto.categoria_principal_id" (ngModelChange)="cambiarPrincipalNueva($event)" required><option [ngValue]="0">Seleccionar categoría</option>@for (c of categoriasPrincipales(); track c.id_categoria) { @if(c.activa){<option [ngValue]="c.id_categoria">{{c.nombre}}</option>} }</select></label>
+                <label><span class="field-label">Subcategoría <em>Opcional</em></span><select name="producto_subcategoria" [(ngModel)]="nuevoProducto.categoria_id" [disabled]="!nuevoProducto.categoria_principal_id"><option [ngValue]="nuevoProducto.categoria_principal_id">Sin subcategoría</option>@for (c of subcategorias(nuevoProducto.categoria_principal_id); track c.id_categoria) { <option [ngValue]="c.id_categoria">{{c.nombre}}</option> }</select><small>Úsala solo cuando necesites una clasificación más específica.</small></label>
+                <label><span class="field-label">Unidad base</span><select name="presentacion_base" [(ngModel)]="nuevoProducto.presentacion_base" required>@for(unidad of unidadesBase;track unidad){<option [value]="unidad">{{unidad}}</option>}</select><small>Unidad mínima utilizada para controlar este producto.</small></label>
+                <label><span class="field-label">Familia predictiva <em>Opcional</em></span><select name="producto_familia_predictiva" [(ngModel)]="nuevoProducto.familia_predictiva_id"><option [ngValue]="null">Sin clasificar</option>@for (familia of familiasPredictivas(); track familia.id_familia_predictiva) { <option [ngValue]="familia.id_familia_predictiva">{{ familia.nombre }}</option> }</select><small>Agrupa productos con un comportamiento de demanda semejante.</small></label>
+                <div class="creation-guidance wide"><i class="bx bx-info-circle"></i><div><strong>Cantidades y precios se completan después</strong><span>La cantidad inicial se confirma desde Inventario y el precio de lista se define desde Presentaciones.</span></div></div>
+                <label class="wide compact-photo-field"><span class="field-label">Foto principal <em>Opcional</em></span><input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFotoPrincipal($event)" /><small>Archivo JPG, PNG o WebP de hasta 5 MB.</small></label>
+                @if(fotoPrincipalPreview){<div class="compact-photo-preview"><img [src]="fotoPrincipalPreview" alt="Vista previa de la foto principal" /><div><strong>{{fotoPrincipalArchivo?.name}}</strong><span>Imagen seleccionada</span></div><button type="button" class="icon-button danger" (click)="quitarFotoPrincipal()" aria-label="Quitar foto principal"><i class="bx bx-trash"></i></button></div>}
+              </div>
+            </section>
+
+            <section class="modal-section complementary-section">
+              <div class="modal-section-title"><i class="bx bx-detail"></i><div><h4>Información complementaria</h4><p>Datos útiles para encontrar y reconocer el producto.</p></div></div>
+              <div class="modal-fields">
+                <label class="wide"><span class="field-label">Descripción <em>Opcional</em></span><textarea name="descripcion" rows="3" [(ngModel)]="nuevoProducto.descripcion" placeholder="Características que distinguen este producto"></textarea></label>
+              </div>
+            </section>
+          </div>
+
+          <footer class="product-modal-footer"><button type="button" class="secondary" (click)="cerrarPanel()">Cancelar</button><button class="primary" [disabled]="guardando()">Guardar producto <i class="bx bx-right-arrow-alt"></i></button></footer>
+        </form>
+      </div>
+    }
+
+    <section class="catalog-list-card">
+      <header class="list-heading">
+        <h3>Catálogo de productos</h3>
+      </header>
+      <div class="toolbar">
+        <div class="search"><i class="bx bx-search"></i><input type="search" placeholder="Buscar por código, producto, categoría o etiqueta" [value]="busqueda()" (input)="actualizarBusqueda($event)" /></div>
+        <select aria-label="Filtrar por categoría" (change)="seleccionarCategoria($event)"><option value="">Todas las categorías</option>@for (c of categoriasPrincipales(); track c.id_categoria) { @if (c.activa) { <option [value]="c.id_categoria">{{ c.nombre }}</option> } }</select>
+        <button type="button" class="ghost" [class.active]="mostrarInactivos()" (click)="alternarInactivos()"><i class="bx bx-show"></i>{{ mostrarInactivos() ? 'Ocultar inactivos' : 'Ver inactivos' }}</button>
+      </div>
+
+      <div class="catalog-results">
+        @if (cargando()) {
+          <div class="empty"><i class="bx bx-loader-alt bx-spin"></i>Cargando catálogo...</div>
+        } @else if (!productosPagina().length) {
+          <div class="empty"><i class="bx bx-package"></i><strong>No hay productos con estos filtros.</strong><span>Prueba otra búsqueda o registra una ficha.</span></div>
+        } @else {
+          <div class="product-grid">
+            @for (producto of productosPagina(); track producto.id_producto) {
+              <article class="product-card" [class.inactive]="!producto.activo">
+                <button type="button" class="card-main" (click)="verDetalle(producto)" [attr.aria-label]="'Ver ficha de ' + producto.nombre">
+                  <div class="photo">
+                    @if (producto.foto_principal_url) {
+                      <img [src]="producto.foto_principal_url" [alt]="producto.nombre" />
+                    } @else {
+                      <i class="bx bx-image-alt"></i><span>Sin fotografía</span>
+                    }
+                  </div>
+                  <div class="body">
+                    <div class="title-row"><h3>{{ producto.nombre }}</h3><span class="status" [class.inactive-status]="!producto.activo">{{ producto.activo ? 'Activo' : 'Inactivo' }}</span></div><code>{{producto.codigo_interno}}</code>
+                    <span class="category">{{ producto.categoria_padre_nombre ? producto.categoria_padre_nombre + ' / ' : '' }}{{ producto.categoria_nombre }}</span>
+                  </div>
+                </button>
+                <div class="presentation-picker">
+                  <select [attr.aria-label]="'Presentación de ' + producto.nombre" [value]="presentacionSeleccionada()[producto.id_producto]" (change)="seleccionarPresentacion(producto.id_producto, $event)">
+                    @for (p of producto.presentaciones || [producto.presentacion_base]; track p?.id_presentacion) { @if (p) { <option [value]="p.id_presentacion">{{ p.nombre }}</option> } }
+                  </select>
+                  @if (presentacionVisible(producto); as presentacion) {
+                    <div class="price"><strong>{{ presentacion.precio_lista_bs ? 'Bs ' + presentacion.precio_lista_bs : 'Precio de lista pendiente' }}</strong><small>{{ equivalencia(presentacion) }}</small></div>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </div>
+      @if (!cargando() && productosPagina().length && totalPaginas() > 1) { <nav class="pagination" aria-label="Paginación de productos"><span>Mostrando {{(pagina()-1)*tamanoPagina+1}}–{{hastaProducto()}} de {{productosFiltrados().length}} productos</span><div><button type="button" (click)="irPagina(pagina()-1)" [disabled]="pagina()===1"><i class="bx bx-chevron-left"></i> Anterior</button><span class="page-current">Página {{pagina()}} de {{totalPaginas()}}</span><button type="button" (click)="irPagina(pagina()+1)" [disabled]="pagina()===totalPaginas()">Siguiente <i class="bx bx-chevron-right"></i></button></div></nav> }
+    </section>
+  } @else if (vista() === 'categorias') {
+    <section class="categories-view">
+      <section class="categories-card">
+        @if (esAdmin()) {
+          <div class="category-create-wrap">
+            <h3>Nueva categoría</h3>
+            <form class="category-create" (ngSubmit)="crearCategoria()">
+              <label>Nombre<input name="categoria_nombre" [(ngModel)]="nuevaCategoria.nombre" placeholder="Ej.: Decoración" /></label>
+              <label>Ubicación<select name="categoria_padre" [(ngModel)]="nuevaCategoria.categoria_padre_id"><option [ngValue]="null">Categoría principal</option>@for (c of categoriasPrincipales(); track c.id_categoria) { @if (c.activa) { <option [ngValue]="c.id_categoria">Dentro de {{ c.nombre }}</option> } }</select></label>
+              <button class="primary" [disabled]="guardando()"><i class="bx bx-plus"></i>Guardar categoría</button>
+            </form>
+          </div>
+        }
+        <header class="category-list-header"><h3>Categorías</h3></header>
+        <div class="category-table-wrap">
+          <table class="category-table">
+            <colgroup><col class="category-name-col"><col class="category-type-col"><col class="category-status-col"><col class="category-actions-col"></colgroup>
+            <thead><tr><th>Nombre</th><th>Tipo</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead>
+            <tbody>
+              @for (principal of categoriasPrincipales(); track principal.id_categoria) {
+                <tr [class.inactive]="!principal.activa">
+                  <td>
+                    @if (categoriaEditando === principal.id_categoria) {
+                      <input class="category-edit-input" [(ngModel)]="editarCategoriaForm.nombre" aria-label="Nombre de la categoría" />
+                    } @else {
+                      <div class="category-name"><span class="category-icon"><i class="bx bx-folder"></i></span><strong>{{ principal.nombre }}</strong></div>
+                    }
+                  </td>
+                  <td><span class="category-type">Principal</span></td>
+                  <td><b class="category-status" [class.off]="!principal.activa">{{ principal.activa ? 'Activa' : 'Desactivada' }}</b></td>
+                  <td class="category-actions">
+                    @if (categoriaEditando === principal.id_categoria) {
+                      <button class="primary small" (click)="guardarCategoria(principal)">Guardar</button><button class="ghost small" (click)="categoriaEditando = null">Cancelar</button>
+                    } @else if (esAdmin() && principal.activa) {
+                      <button class="icon-button" title="Editar categoría" aria-label="Editar categoría" (click)="editarCategoria(principal)"><i class="bx bx-edit"></i></button><button class="icon-button danger" title="Desactivar categoría" aria-label="Desactivar categoría" (click)="desactivarCategoria(principal)"><i class="bx bx-hide"></i></button>
+                    }
+                  </td>
+                </tr>
+                @for (sub of categorias(); track sub.id_categoria) {
+                  @if (sub.categoria_padre_id === principal.id_categoria) {
+                    <tr class="subcategory-row" [class.inactive]="!sub.activa">
+                      <td>
+                        @if (categoriaEditando === sub.id_categoria) {
+                          <input class="category-edit-input" [(ngModel)]="editarCategoriaForm.nombre" aria-label="Nombre de la subcategoría" />
+                        } @else {
+                          <div class="category-name subcategory-name"><i class="bx bx-subdirectory-right"></i><strong>{{ sub.nombre }}</strong></div>
+                        }
+                      </td>
+                      <td><span class="category-type subcategory-type">Subcategoría</span></td>
+                      <td><b class="category-status" [class.off]="!sub.activa">{{ sub.activa ? 'Activa' : 'Desactivada' }}</b></td>
+                      <td class="category-actions">
+                        @if (categoriaEditando === sub.id_categoria) {
+                          <button class="primary small" (click)="guardarCategoria(sub)">Guardar</button><button class="ghost small" (click)="categoriaEditando = null">Cancelar</button>
+                        } @else if (esAdmin() && sub.activa) {
+                          <button class="icon-button" title="Editar subcategoría" aria-label="Editar subcategoría" (click)="editarCategoria(sub)"><i class="bx bx-edit"></i></button><button class="icon-button danger" title="Desactivar subcategoría" aria-label="Desactivar subcategoría" (click)="desactivarCategoria(sub)"><i class="bx bx-hide"></i></button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                }
+              } @empty {
+                <tr><td colspan="4"><div class="empty category-empty"><i class="bx bx-category"></i><strong>No hay categorías registradas</strong></div></td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  } @else if (vista() === 'codigos') {
+    <section class="codes-view">
+      <div class="section-heading codes-heading"><div><p class="eyebrow">Identificación de presentaciones</p><h3>Códigos y etiquetas</h3><span>Consulta, asigna y prepara etiquetas EAN-13 o Code 128.</span></div></div>
+      <section class="gtin-bank">
+        <header><div><p class="eyebrow">Código de barras</p><h4>Formato EAN-13</h4><span>Registra códigos de 13 dígitos antes de asignarlos a una presentación base.</span></div><b>{{ gtinsDisponibles().length }} disponible(s)</b></header>
+        @if (esAdmin()) { <form (ngSubmit)="registrarGtins()"><label>Códigos EAN-13<textarea name="gtins_texto" rows="3" [(ngModel)]="gtinsTexto" placeholder="Un código de 13 dígitos por línea"></textarea></label><button class="primary" [disabled]="guardando()"><i class="bx bx-plus"></i>Registrar EAN-13</button></form> }
+        <div class="gtin-list">@for (gtin of gtins(); track gtin.id_gtin) { <article><code>{{ gtin.valor }}</code><b [class.available]="gtin.estado === 'disponible'">{{ gtin.estado }}</b><span>{{ gtin.estado === 'disponible' ? 'Disponible para asignar' : ((gtin.producto_nombre || 'Histórico') + (gtin.presentacion_nombre ? ' · ' + gtin.presentacion_nombre : '')) }}</span></article> } @empty { <p>Aún no se registraron códigos EAN-13.</p> }</div>
+      </section>
+      <div class="scan-box">
+        <div class="scan-intro"><span class="scan-icon"><i class="bx bx-scan"></i></span><div><strong>Escanear o escribir código</strong><span>Consulta una presentación sin modificar productos ni existencias.</span></div></div>
+        <form (ngSubmit)="escanear()"><div class="scan-input"><i class="bx bx-barcode-reader"></i><input name="scan" [(ngModel)]="escaneoValor" autocomplete="off" placeholder="Lee el código y presiona Enter" aria-label="Código para consultar" /></div><button class="primary"><i class="bx bx-search"></i>Buscar</button></form>
+        @if (resultadoEscaneo(); as encontrado) { <div class="scan-result" [class.warning]="encontrado.advertencia"><strong>{{ encontrado.producto_nombre }} — {{ encontrado.presentacion_nombre }}</strong><code>{{ encontrado.valor }}</code>@if (encontrado.advertencia) { <span>{{ encontrado.advertencia }}</span> } @else { <span>Código vigente identificado.</span> }</div> }
+      </div>
+      <section class="codes-list-card">
+        <header class="codes-list-header">
+          <div><h4>Productos y presentaciones identificables</h4><span>{{ identificacionesAgrupadas().length }} producto(s) · {{ identificaciones().length }} presentación(es)</span></div>
+        </header>
+        <div class="toolbar code-toolbar">
+          <div class="search"><i class="bx bx-search"></i><input type="search" placeholder="Buscar producto, presentación o código" [value]="codigoBusqueda()" (change)="buscarCodigos($event)" /></div>
+          <select aria-label="Filtrar por simbología" (change)="filtrarSimbologia($event)"><option value="">Todas las simbologías</option><option value="ean13">EAN-13</option><option value="code128">Code 128</option></select>
+          <button type="button" class="ghost" [class.active]="soloPendientes()" (click)="alternarPendientes()"><i class="bx bx-filter-alt"></i>{{ soloPendientes() ? 'Mostrando sin EAN-13' : 'Solo sin EAN-13' }}</button>
+        </div>
+        @if (esAdmin()) { <div class="bulk-actions"><span><i class="bx bx-check-square"></i>Selecciona cajas con Code 128 y define la cantidad de etiquetas internas.</span><div><button class="secondary" (click)="emitirSeleccion(false)" [disabled]="guardando()"><i class="bx bx-download"></i>Descargar PDF</button><button class="primary" (click)="emitirSeleccion(true)" [disabled]="guardando()"><i class="bx bx-printer"></i>Preparar impresión</button></div></div> }
+        <div class="codes-results">
+          @if (codigosCargando()) { <div class="empty"><i class="bx bx-loader-alt bx-spin"></i>Cargando identificaciones...</div> }
+          @else {
+            <div class="code-product-groups">
+              @for (grupo of identificacionesAgrupadasPagina(); track grupo.producto_id) {
+                <article class="code-product-group" [class.inactive]="!grupo.producto_activo">
+                  <header class="code-product-header">
+                    <span class="product-code-icon"><i class="bx bx-package"></i></span>
+                    <div><strong>{{ grupo.producto_nombre }}</strong><span>{{ grupo.categoria_nombre }}</span></div>
+                    <div class="product-code-summary"><b>{{ grupo.asignados }}</b><span>códigos registrados</span></div>
+                    @if (!grupo.producto_activo) { <b class="status inactive-status">Producto inactivo</b> }
+                  </header>
+                  <div class="presentation-code-list">
+                    @for (item of grupo.items; track item.presentacion_id) {
+                      <section class="presentation-code-row" [class.inactive]="!item.presentacion_activa">
+                        <div class="presentation-code-info">
+                          <div class="presentation-code-title"><strong>{{ item.presentacion_nombre }}</strong>@if (!item.presentacion_activa) { <b class="status inactive-status">Inactiva</b> } @else if (item.codigo) { <b class="code-status assigned">Asignado</b> } @else if (item.es_base) { <b class="code-status neutral">Sin EAN-13</b> } @else { <b class="code-status neutral">Sin código interno</b> }</div>
+                          <span><i class="bx bx-package"></i>{{ item.contenido }}</span>
+                        </div>
+                        @if (item.codigo; as codigo) {
+                          <div class="presentation-code-visual"><div class="barcode-area"><app-barcode-preview [valorCodigo]="codigo" [compacto]="true" /></div><div class="code-meta"><code>{{ codigo.valor }}</code><span>{{ codigo.simbologia === 'ean13' ? 'EAN-13 autorizado' : 'Code 128 interno' }}</span>@if (codigo.emitido) { <small><i class="bx bx-lock-alt"></i>Contenido protegido por emisión</small> }</div></div>
+                          @if (esAdmin()) { <div class="presentation-code-actions">@if (codigo.simbologia === 'code128') { <label class="select-code"><input type="checkbox" [checked]="seleccionado(codigo.id_codigo)" (change)="alternarSeleccion(codigo.id_codigo)" /><span>Seleccionar</span></label><label>Copias<input type="number" min="1" [value]="copiasCodigos()[codigo.id_codigo] || 1" (change)="cambiarCopias(codigo.id_codigo, $event)" /></label><button class="icon-button" title="Descargar SVG" aria-label="Descargar SVG" (click)="descargarSvg(codigo)"><i class="bx bx-code-alt"></i></button><button class="icon-button" title="Descargar PDF" aria-label="Descargar PDF" (click)="descargarPdf(codigo)"><i class="bx bx-download"></i></button><button class="icon-button" title="Imprimir" aria-label="Imprimir código" (click)="descargarPdf(codigo, true)"><i class="bx bx-printer"></i></button> } @else { <span>Gráfico para referencia</span><button class="icon-button" title="Descargar gráfico SVG" aria-label="Descargar gráfico EAN-13" (click)="descargarSvg(codigo)"><i class="bx bx-download"></i></button> }</div> }
+                        } @else {
+                          <div class="presentation-code-empty"><span class="pending-icon"><i class="bx bx-barcode"></i></span><div><strong>{{ item.es_base ? 'Sin EAN-13' : 'Sin Code 128 interno' }}</strong><small>{{ item.es_base ? 'Opcional: asígnalo solo cuando la unidad base tenga un código comercial.' : 'Opcional: genéralo cuando necesites imprimir y pegar etiquetas en cajas o paquetes.' }}</small></div></div>
+                          @if (esAdmin()) { <div class="presentation-code-actions"><button class="secondary small" (click)="abrirAsignacionDesdeItem(item)"><i class="bx bx-plus"></i>{{ item.es_base ? 'Asignar GTIN' : 'Generar Code 128' }}</button></div> }
+                        }
+                      </section>
+                    }
+                  </div>
+                </article>
+              } @empty { <div class="empty"><i class="bx bx-barcode"></i>No hay presentaciones con estos filtros.</div> }
+            </div>
+          }
+        </div>
+        @if (!codigosCargando() && identificacionesAgrupadas().length && totalPaginasCodigos() > 1) {
+          <nav class="pagination codes-pagination" aria-label="Paginación de códigos y etiquetas">
+            <span>Mostrando {{(paginaCodigos()-1)*tamanoPaginaCodigos+1}}–{{hastaProductoCodigo()}} de {{identificacionesAgrupadas().length}} productos</span>
+            <div><button type="button" (click)="irPaginaCodigos(paginaCodigos()-1)" [disabled]="paginaCodigos()===1"><i class="bx bx-chevron-left"></i> Anterior</button><span class="page-current">Página {{paginaCodigos()}} de {{totalPaginasCodigos()}}</span><button type="button" (click)="irPaginaCodigos(paginaCodigos()+1)" [disabled]="paginaCodigos()===totalPaginasCodigos()">Siguiente <i class="bx bx-chevron-right"></i></button></div>
+          </nav>
+        }
+      </section>
+    </section>
+  } @else {
+    <section class="p3-view">
+      <div class="section-heading p3-heading"><div><p class="eyebrow">Catalogación desde abastecimiento</p><h3>Productos por catalogar</h3><span>Solo se muestran pedidos cuya recepción ya fue finalizada.</span></div></div>
+      @if(productoContextualP3();as productoDestino){<aside class="p3-context-product"><i class="bx bx-link-alt"></i><div><small>Producto preseleccionado desde la ficha</small><strong>{{productoDestino.nombre}}</strong><span>Al elegir un detalle sin identificar, esta ficha aparecerá seleccionada automáticamente.</span></div><button type="button" class="ghost small" (click)="quitarProductoContextualP3()">Quitar preselección</button></aside>}
+      <section class="p3-browser-card">
+      <form class="p3-search" (ngSubmit)="buscarPedidos()"><div class="search"><i class="bx bx-search"></i><input name="pedido_busqueda" [(ngModel)]="pedidoBusqueda" placeholder="Buscar por número de pedido o contenedor" aria-label="Buscar pedido para catalogar" /></div><button class="secondary"><i class="bx bx-search"></i>Buscar</button></form>
+      <div class="p3-layout">
+        <aside class="p3-orders"><header><strong>Pedidos pendientes</strong></header><div class="p3-order-list">@for(p of pedidosCatalogacion();track p.id_pedido){<button [class.active]="pedidoCatalogacion()?.id_pedido===p.id_pedido" (click)="abrirPedidoP3(p.id_pedido)"><span class="p3-order-icon"><i class="bx bx-file"></i></span><span><strong>{{p.numero_pedido}}</strong><small>{{p.contenedor||'Sin contenedor'}} · {{p.total_detalles}} por catalogar</small></span><i class="bx bx-chevron-right"></i></button>}@empty{<div class="empty small-empty"><i class="bx bx-check-circle"></i><span>No hay productos por catalogar. Finaliza primero la recepción del pedido.</span></div>}</div></aside>
+        <div class="p3-details">
+          @if(pedidoCatalogacion();as pedido){<header><div><strong>Productos por catalogar</strong><span>{{pedido.numero_pedido}}</span></div></header><div class="p3-lines">@for(l of pedido.detalles;track l.id_linea){<article class="p3-line" [class.active]="lineaCatalogacion()?.id_linea===l.id_linea" (click)="abrirLineaP3(l.id_linea)" tabindex="0" (keydown.enter)="abrirLineaP3(l.id_linea)"><div><strong>{{l.descripcion}}</strong><span>{{l.codigo_item_excel||'Sin código'}} · {{l.cantidad}} {{l.unidad_texto||''}}</span></div><b class="p3-mark">Por catalogar</b></article>}@empty{<div class="empty small-empty"><i class="bx bx-check-circle"></i><span>Todos los productos de este pedido ya fueron registrados.</span></div>}</div>}@else{<div class="empty"><i class="bx bx-left-arrow-alt"></i><strong>Selecciona un pedido</strong></div>}
+        </div>
+        @if(lineaCatalogacion();as linea){<div class="p3-work"><header><div><small>Detalle seleccionado</small><h4>{{linea.descripcion}}</h4><span>{{linea.codigo_item_excel||'Sin código'}} · {{linea.cantidad}} {{linea.unidad_texto||''}} · {{linea.estado_cumplimiento}}</span></div><b class="p3-mark" [class.done]="linea.marca_catalogo === 'catalogado'">{{ marcaCatalogoLegible(linea.marca_catalogo) }}</b></header><dl><div><dt>Proveedor</dt><dd>{{linea.proveedor||'No identificado'}}</dd></div><div><dt>Cartones</dt><dd>{{linea.grupo_carton_id ? 'Grupo compartido #'+linea.grupo_carton_id : (linea.cartones||'Pendiente') }}</dd></div><div><dt>Compra</dt><dd>{{linea.precio_fob_usd ? '$ '+linea.precio_fob_usd+' FOB' : (linea.precio_rmb ? linea.precio_rmb+' RMB':'—')}}</dd></div></dl>
+          @if (correspondeIngresoP3(linea)) {
+            <section class="p3-review"><h4>Cantidades registradas</h4><div class="review-total"><span>Pedido {{ linea.cantidad }} PCS</span><span>Afectadas {{ totalAfectadasP3(linea) }} PCS</span><span>Recuperadas {{ totalRecuperadasP3(linea) }} PCS</span><strong>Utilizables {{ cantidadUtilizableP3(linea) }} PCS</strong></div>@for (inc of linea.recepcion?.incidencias_linea || []; track inc.id_incidencia) {<div class="incident"><span>{{ inc.tipo }}: {{ inc.piezas_afectadas ?? 'pendiente' }} afectadas / {{ inc.piezas_recuperadas ?? 'pendiente' }} recuperadas</span></div>}</section>
+            @if (linea.marca_catalogo === 'requiere_conciliacion') {<section class="p3-review blocked"><h4>Ingreso pendiente de conciliación</h4><p>Este detalle ya afectó el inventario y sus datos de origen cambiaron posteriormente. No debe volver a catalogarse ni ingresarse; revise el ajuste en Inventario → Conciliaciones.</p></section>}
+            @if (linea.catalogacion?.vinculos?.length) {<div class="p3-links">@for (v of linea.catalogacion?.vinculos || []; track v.id_vinculo) {<article><div><strong>{{v.producto_nombre}}</strong><span>{{v.cantidad_referencia_base}} {{v.presentacion_nombre}} · {{v.marca}}</span>@if(referenciaP3Inconsistente(linea,v)){<small>Referencia histórica inconsistente: para {{linea.cantidad}} PCS se esperan {{linea.cantidad}} unidades base.</small>}</div>@if(!v.tiene_ingreso || referenciaP3Inconsistente(linea,v)){<button class="ghost small" (click)="editarVinculoP3(v)">{{v.tiene_ingreso?'Corregir referencia':'Editar identificación'}}</button>}</article>}</div>}
+            @if (!linea.catalogacion?.vinculos?.length || vinculoEditando()) {<form class="drawer-form" (ngSubmit)="guardarVinculoP3()"><h4>{{vinculoEditando()?'Editar identificación':'Registrar producto'}}</h4><label>Producto<select name="p3_producto" [(ngModel)]="vinculoForm.producto_id" (ngModelChange)="cargarInventarioSeleccionP3($event)" required><option [ngValue]="0">Seleccionar ficha existente</option>@for(p of productos();track p.id_producto){@if(p.activo){<option [ngValue]="p.id_producto">{{p.nombre}} · base {{p.presentacion_base?.nombre}}</option>}}</select></label><p>Las {{linea.cantidad}} PCS quedarán relacionadas con la presentación base de la ficha seleccionada.</p>@if(inventarioSeleccionadoP3();as inventario){<section class="p3-stock-preview"><div><span>Existencia actual</span><strong>{{inventario.apertura_confirmada?inventario.saldo_base+' '+inventario.unidad_base:'Stock inicial pendiente'}}</strong></div><i class="bx bx-plus"></i><div><span>Cantidad utilizable del pedido</span><strong>{{cantidadUtilizableP3(linea)}} {{inventario.unidad_base}}</strong></div><i class="bx bx-right-arrow-alt"></i><div class="result"><span>Existencia proyectada</span><strong>{{saldoProyectadoP3(linea)===null?'Pendiente de confirmar':(saldoProyectadoP3(linea)|number)+' '+inventario.unidad_base}}</strong></div>@if(!inventario.apertura_confirmada){<small>La ausencia de stock inicial no equivale automáticamente a cero. Después de registrar el producto podrás confirmar que la existencia anterior era cero o indicar la cantidad real.</small>}@else{<small>Esta es una proyección. El stock cambiará únicamente al confirmar el ingreso desde Inventario.</small>}</section>}<label>Observación <small>Opcional</small><textarea name="p3_observacion" [(ngModel)]="vinculoForm.observacion" placeholder="Información adicional de la identificación"></textarea></label>@if(vinculoEditando()){<label>Motivo de la edición<textarea name="p3_motivo" [(ngModel)]="motivoCorreccionVinculo" required></textarea></label><button type="button" class="ghost" (click)="cancelarEdicionVinculo()">Cancelar</button>}<button class="primary" [disabled]="guardando()">{{vinculoEditando()?'Guardar cambios':'Registrar producto'}}</button></form>}
+          } @else {
+            <section class="p3-review blocked"><h4>No corresponde ingreso</h4><p>Este producto figura como {{ linea.estado_cumplimiento === 'no_entregada' ? 'no entregado' : 'en bodega' }} y no llegó en este contenedor. Se conserva como parte del pedido, pero no puede catalogarse ni generar existencias.</p></section>
+          }
+          @if (revisionIngreso(); as rev) {
+            <section class="p3-review">
+              <h4>Confirmación de ingreso</h4>
+              @if (rev.recepcion.incidencias_sin_asignar.length) { <label>Justificación de incidencias sin asignar<textarea [(ngModel)]="justificacionIncidencias"></textarea></label> }
+              <div class="review-total"><span>Referencia {{ rev.cantidad_referencia_base }}</span><span>Pérdida {{ rev.perdida_neta_base }}</span><strong>Utilizable {{ rev.cantidad_utilizable_base }} base</strong></div>
+              @if (!rev.apertura_confirmada) {
+                <div class="opening"><h4>Cantidad actual pendiente</h4><p>Confirma desde Inventario si el producto inicia en cero o si ya existían unidades antes de este pedido.</p><button class="primary" (click)="irInventarioProducto(rev.vinculo.producto_id,'apertura')"><i class="bx bx-package"></i>Ir a Inventario</button></div>
+              } @else {
+                <p>El ingreso usará la presentación base y debe coincidir exactamente con la cantidad utilizable.</p><button class="primary" (click)="confirmarIngresoP3(rev.vinculo)">Confirmar ingreso de {{rev.cantidad_utilizable_base}} {{rev.vinculo.presentacion_nombre}}</button>
+              }
+            </section>
+          }
+        </div>} @else { <div class="p3-work p3-work-empty"><i class="bx bx-pointer"></i><strong>Selecciona un producto</strong></div> }
+      </div>
+      </section>
+    </section>
+  }
+</section>
+
+@if (detalle(); as producto) {
+  <div class="product-detail-backdrop" (click)="cerrarDetalle()">
+  <section class="product-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detalle-producto-titulo" (click)="$event.stopPropagation()">
+    <header class="product-detail-header">
+      <div class="detail-hero-photo">@if (producto.foto_principal_url) { <img [src]="producto.foto_principal_url" [alt]="producto.nombre" /> } @else { <i class="bx bx-image-alt"></i><span>Sin fotografía</span> }</div>
+      <div class="detail-identity"><p class="eyebrow">Ficha de producto</p><h2 id="detalle-producto-titulo">{{ producto.nombre }}</h2><code>{{producto.codigo_interno}}</code><span>{{ producto.categoria_padre_nombre ? producto.categoria_padre_nombre + ' / ' : '' }}{{ producto.categoria_nombre }}</span>@if (!producto.activo) { <b class="status inactive-status">Inactivo</b> }</div>
+      <button type="button" class="icon-button detail-close" aria-label="Cerrar ficha" (click)="cerrarDetalle()"><i class="bx bx-x"></i></button>
+    </header>
+    <div class="product-detail-body">
+      <nav class="detail-actions" aria-label="Acciones del producto">
+        <button class="secondary" (click)="irInventario('ver')"><i class="bx bx-package"></i>Gestionar inventario</button>
+        @if (esAdmin()) {
+          <button class="secondary" (click)="irIngresoMercaderia()"><i class="bx bx-link-alt"></i>Vincular desde pedido</button>
+          <button class="secondary" (click)="abrirEditarProducto()"><i class="bx bx-edit"></i>Editar ficha</button>
+          <details class="detail-more-actions"><summary><i class="bx bx-dots-horizontal-rounded"></i>Más acciones</summary><div><button type="button" (click)="irInventario('perdida')"><i class="bx bx-error-circle"></i>Registrar pérdida o daño</button>@if (producto.activo) { <button type="button" class="danger-option" (click)="desactivarProducto(producto)"><i class="bx bx-hide"></i>Desactivar producto</button> }</div></details>
+        }
+      </nav>
+      @if (inventarioDetalle(); as inventario) {
+        <section class="detail-section inventory-summary">
+          <div class="section-heading"><div><h3>Inventario</h3><p>El saldo proviene exclusivamente de movimientos confirmados.</p></div></div>
+          <div class="inventory-summary-grid">
+            <div><span>Existencia</span><strong>{{ inventario.apertura_confirmada ? (inventario.saldo_base + ' ' + inventario.unidad_base) : 'Stock inicial pendiente' }}</strong></div>
+            <div><span>Mínimo</span><strong>{{ inventario.stock_minimo_base === null ? 'Sin definir' : (inventario.stock_minimo_base + ' ' + inventario.unidad_base) }}</strong></div>
+            <div><span>Ubicación</span><strong>{{ inventario.ubicaciones.length ? inventario.ubicaciones[0].referencia : 'Sin asignar' }}</strong></div>
+          </div>
+        </section>
+      }
+      <div class="product-cost-mini"><span>Costo del producto</span><p>
+        @if (ultimaCompra(); as compra) {
+          <b>
+              @if (compra.precio_unitario_rmb !== null) { {{ compra.precio_unitario_rmb | number:'1.4-4' }} RMB }
+              @else if (compra.precio_fob_usd !== null) { {{ compra.precio_fob_usd | number:'1.4-4' }} USD }
+              @else { Sin costo registrado }
+          </b>
+          <small>Pedido {{ compra.numero_pedido }}</small>
+        } @else {
+          <b>Sin costo registrado</b><small>Sin compra vinculada</small>
+        }
+      </p></div>
+      @if (panel() === 'editar-producto') { <form class="drawer-form" (ngSubmit)="guardarProducto()"><h3>Editar datos generales</h3><label>Nombre<input name="editar_nombre" [(ngModel)]="editarProductoForm.nombre" /></label><label>Categoría principal<select name="editar_categoria_principal" [(ngModel)]="editarProductoForm.categoria_principal_id" (ngModelChange)="cambiarPrincipalEdicion($event)">@for(c of categoriasPrincipales();track c.id_categoria){@if(c.activa){<option [ngValue]="c.id_categoria">{{c.nombre}}</option>}}</select></label><label>Subcategoría<select name="editar_subcategoria" [(ngModel)]="editarProductoForm.categoria_id"><option [ngValue]="editarProductoForm.categoria_principal_id">Sin subcategoría</option>@for(c of subcategorias(editarProductoForm.categoria_principal_id);track c.id_categoria){<option [ngValue]="c.id_categoria">{{c.nombre}}</option>}</select></label><label>Familia predictiva <small>Opcional</small><select name="editar_familia_predictiva" [(ngModel)]="editarProductoForm.familia_predictiva_id"><option [ngValue]="null">Sin clasificar</option>@for(familia of familiasPredictivas();track familia.id_familia_predictiva){<option [ngValue]="familia.id_familia_predictiva">{{familia.nombre}}</option>}</select></label><label>Etiquetas<input name="editar_etiquetas" [(ngModel)]="editarProductoForm.etiquetasTexto" /></label><label>Descripción<textarea name="editar_descripcion" rows="3" [(ngModel)]="editarProductoForm.descripcion"></textarea></label><label>Fotografía principal<input name="editar_fotografia" type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFotoEdicion($event)" /><small>JPG, PNG o WebP; máximo 5 MB. Si ya existe una fotografía, la nueva quedará como principal.</small></label>@if(fotoEdicionPreview){<div class="compact-photo-preview"><img [src]="fotoEdicionPreview" alt="Vista previa de la nueva fotografía" /><div><strong>{{fotoEdicionArchivo?.name}}</strong><span>Nueva fotografía principal</span></div><button type="button" class="icon-button danger" (click)="quitarFotoEdicion()" aria-label="Quitar fotografía seleccionada"><i class="bx bx-trash"></i></button></div>}<div class="form-actions"><button type="button" class="secondary" (click)="cerrarPanel()">Cancelar</button><button class="primary">Guardar</button></div></form> }
+      <section class="detail-section"><div class="section-heading"><div><h3>Clasificación predictiva</h3><p>{{ producto.familia_predictiva_nombre || 'Sin familia predictiva asignada.' }}</p></div></div>@if(producto.familia_predictiva_codigo){<code>{{producto.familia_predictiva_codigo}}</code>}</section>
+      <section class="detail-section"><div class="section-heading"><div><h3>Descripción y etiquetas</h3><p>{{ producto.descripcion || 'Sin descripción registrada.' }}</p></div></div><div class="tags">@for (tag of producto.etiquetas; track tag) { <span>{{ tag }}</span> } @empty { <em>Sin etiquetas de ocasión</em> }</div></section>
+      <section class="detail-section"><div class="section-heading"><div><h3>Presentaciones y precios de venta <span class="section-count">{{ producto.total_presentaciones }}</span></h3><p>Define los formatos, sus equivalencias y el precio de lista de cada presentación.</p></div>@if (esAdmin()) { <button class="secondary small" (click)="abrirPresentacion()"><i class="bx bx-plus"></i>Agregar presentación</button> }</div>
+      @if (panel() === 'presentacion') {
+        <form class="drawer-form compact presentation-form" (ngSubmit)="agregarPresentacion()">
+          <label>
+            Tipo de empaque
+            <select name="nueva_presentacion" [(ngModel)]="nuevaPresentacion.nombre" (ngModelChange)="cambiarTipoNuevaPresentacion()" required>
+              <option value="">Seleccionar empaque</option>
+              @for (tipo of tiposEmpaqueDisponibles(); track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+            </select>
+            <small>Los tipos ya utilizados no vuelven a mostrarse.</small>
+          </label>
+          <label>
+            Contiene
+            <select name="nueva_contenida" [(ngModel)]="nuevaPresentacion.presentacion_contenida_id" required>
+              <option [ngValue]="null">Seleccionar presentación inferior</option>
+              @for (p of presentacionesContenibles(nuevaPresentacion.nombre); track p.id_presentacion) { <option [ngValue]="p.id_presentacion">{{ p.nombre }}</option> }
+            </select>
+            <small>Puede contener la unidad base o cualquiera de los empaques inferiores.</small>
+          </label>
+          <label>
+            Cantidad contenida
+            <input name="nueva_cantidad" type="number" min="2" [(ngModel)]="nuevaPresentacion.cantidad_contenida" required />
+            <small>Un empaque debe contener al menos 2 unidades de la presentación inferior.</small>
+          </label>
+          <div class="calculated-price">
+            <span>Precio de lista calculado</span>
+            @if (precioCalculado(nuevaPresentacion.presentacion_contenida_id, nuevaPresentacion.cantidad_contenida); as precio) {
+              <strong>Bs {{ precio }}</strong><small>Precio base × equivalencia total.</small>
+            } @else {
+              <strong>Precio pendiente</strong><small>Define el precio de la presentación base para calcularlo.</small>
+            }
+          </div>
+          @if (equivalenciaPropuesta(nuevaPresentacion.presentacion_contenida_id, nuevaPresentacion.cantidad_contenida, nuevaPresentacion.nombre); as resumen) {
+            <div class="presentation-preview"><i class="bx bx-package"></i><div><span>Equivalencia</span><strong>{{ resumen }}</strong></div></div>
+          }
+          <p class="presentation-code-note">Después podrás generar un Code 128 interno para imprimirlo y pegarlo en esta presentación.</p>
+          <div class="form-actions"><button type="button" class="secondary" (click)="cerrarPanel()">Cancelar</button><button class="primary">Agregar</button></div>
+        </form>
+      }
+      @if (panel() === 'editar-presentacion' && presentacionEditando) {
+        <form class="drawer-form compact presentation-form" (ngSubmit)="guardarPresentacion()">
+          <label>
+            {{ presentacionEditando.es_base ? 'Unidad base' : 'Tipo de empaque' }}
+            <select name="ep_nombre" [(ngModel)]="editarPresentacionForm.nombre" (ngModelChange)="!presentacionEditando.es_base && cambiarTipoPresentacionEditada()" required>
+              @if (presentacionEditando.es_base) {
+                @if (!unidadesBase.includes(presentacionEditando.nombre)) { <option [value]="presentacionEditando.nombre">{{ presentacionEditando.nombre }} (actual)</option> }
+                @for (unidad of unidadesBase; track unidad) { <option [value]="unidad">{{ unidad }}</option> }
+              } @else {
+                @if (!tiposEmpaque.includes(presentacionEditando.nombre)) { <option [value]="presentacionEditando.nombre">{{ presentacionEditando.nombre }} (actual)</option> }
+                @for (tipo of tiposEmpaqueDisponibles(presentacionEditando.nombre); track tipo) { <option [value]="tipo">{{ tipo }}</option> }
+              }
+            </select>
+          </label>
+          @if (!presentacionEditando.es_base) {
+            <label>
+              Contiene
+              <select name="ep_contenida" [(ngModel)]="editarPresentacionForm.presentacion_contenida_id" required>
+                @for (p of presentacionesContenibles(editarPresentacionForm.nombre, presentacionEditando); track p.id_presentacion) { <option [ngValue]="p.id_presentacion">{{ p.nombre }}</option> }
+              </select>
+              <small>No se muestran opciones que puedan formar una relación circular.</small>
+            </label>
+            <label>
+              Cantidad contenida
+              <input name="ep_cantidad" type="number" min="2" [(ngModel)]="editarPresentacionForm.cantidad_contenida" required />
+              <small>Debe contener al menos 2 unidades de la presentación inferior.</small>
+            </label>
+          }
+          @if (presentacionEditando.es_base) {
+            <label>
+              Precio base de venta (Bs) <small>Opcional</small>
+              <input name="ep_precio" type="number" min="0" step="0.01" [(ngModel)]="editarPresentacionForm.precio_lista_bs" />
+              <small>Al cambiarlo, los precios de todos los empaques se actualizarán automáticamente.</small>
+            </label>
+          } @else {
+            <div class="calculated-price">
+              <span>Precio de lista calculado</span>
+              @if (precioCalculado(editarPresentacionForm.presentacion_contenida_id, editarPresentacionForm.cantidad_contenida); as precio) {
+                <strong>Bs {{ precio }}</strong><small>Este precio se obtiene del precio base y no puede editarse.</small>
+              } @else {
+                <strong>Precio pendiente</strong><small>Define primero el precio de la presentación base.</small>
+              }
+            </div>
+          }
+          @if (!presentacionEditando.es_base && equivalenciaPropuesta(editarPresentacionForm.presentacion_contenida_id, editarPresentacionForm.cantidad_contenida, editarPresentacionForm.nombre); as resumen) {
+            <div class="presentation-preview"><i class="bx bx-package"></i><div><span>Equivalencia</span><strong>{{ resumen }}</strong></div></div>
+          }
+          <div class="form-actions"><button type="button" class="secondary" (click)="cerrarPanel()">Cancelar</button><button class="primary">Guardar</button></div>
+        </form>
+      }
+      @if (panel() === 'codigo' && presentacionCodigo) { <form class="drawer-form compact" (ngSubmit)="guardarCodigo()"><h3>{{ presentacionCodigo.es_base ? 'Asignar EAN-13 a' : 'Generar Code 128 para' }} {{ presentacionCodigo.nombre }}</h3>@if (presentacionCodigo.es_base) { <p>El EAN-13 es opcional y corresponde únicamente a la unidad base. Asígnalo cuando el producto tenga un código comercial autorizado.</p><label>EAN-13 disponible<select name="codigo_gtin" [(ngModel)]="codigoForm.gtin_id"><option [ngValue]="0">Seleccionar</option>@for (gtin of gtinsDisponibles(); track gtin.id_gtin) { <option [ngValue]="gtin.id_gtin">{{ gtin.valor }}</option> }</select></label> } @else { <p>IMPORCON generará un Code 128 interno para imprimirlo y pegarlo en este empaque cuando sea necesario.</p> }<div class="form-actions"><button type="button" class="secondary" (click)="cerrarPanel()">Cancelar</button><button class="primary">{{ presentacionCodigo.es_base ? 'Asignar EAN-13' : 'Generar Code 128' }}</button></div></form> }
+      @if (panel() === 'corregir-codigo' && codigoCorrigiendo) { <form class="drawer-form compact" (ngSubmit)="guardarCorreccion()"><h3>Corregir código no emitido</h3><p>Se conservará la misma simbología. El valor anterior quedará retirado y nunca podrá reutilizarse.</p><label>Motivo<textarea name="correccion_motivo" [(ngModel)]="correccionForm.motivo" rows="2"></textarea></label>@if (codigoCorrigiendo.simbologia === 'ean13') { <label>Nuevo GTIN disponible<select name="correccion_gtin" [(ngModel)]="correccionForm.gtin_id"><option [ngValue]="0">Seleccionar</option>@for (gtin of gtinsDisponibles(); track gtin.id_gtin) { <option [ngValue]="gtin.id_gtin">{{ gtin.valor }}</option> }</select></label> } @else { <p>Se generará una nueva secuencia interna Code 128.</p> }<div class="form-actions"><button type="button" class="secondary" (click)="cerrarPanel()">Cancelar</button><button class="primary">Corregir</button></div></form> }
+      <div class="presentation-list">@for (p of producto.presentaciones; track p.id_presentacion) { <article [class.inactive]="!p.activa"><div><strong>{{ p.nombre }}</strong><span>{{ equivalencia(p) }} · {{ p.es_base ? 'Unidad base' : 'Empaque' }}</span></div><div class="presentation-values"><b>{{ p.precio_lista_bs ? 'Bs ' + p.precio_lista_bs : 'Precio de lista pendiente' }}</b><small>{{ p.codigo_vigente?.valor || (p.es_base ? 'Sin EAN-13 (opcional)' : 'Sin Code 128 interno') }}</small></div><app-barcode-preview [valorCodigo]="p.codigo_vigente" [compacto]="true" />@if (esAdmin()) { <div class="row-actions"><button class="icon-button" title="Editar presentación" (click)="abrirEditarPresentacion(p)"><i class="bx bx-edit"></i></button>@if (p.codigo_vigente) { <button class="icon-button" title="{{p.es_base?'Descargar referencia EAN-13':'Descargar etiqueta Code 128'}}" (click)="descargarSvg(p.codigo_vigente)"><i class="bx bx-download"></i></button>@if (!p.codigo_vigente.emitido) { <button class="icon-button" title="Corregir código" (click)="abrirCorreccion(p.codigo_vigente)"><i class="bx bx-refresh"></i></button> } } @else { <button class="icon-button" title="{{ p.es_base ? 'Asignar EAN-13 opcional' : 'Generar Code 128 interno' }}" (click)="abrirCodigo(p)"><i class="bx bx-barcode"></i></button> }@if (!p.es_base && p.activa) { <button class="icon-button danger" title="Desactivar" (click)="desactivarPresentacion(p)"><i class="bx bx-hide"></i></button> }</div> }</article> }</div>
+      </section>
+    </div>
+  </section>
+  </div>
+}
+
+@if (dialogo(); as dialog) {
+  <app-action-dialog
+    [title]="dialog.title"
+    [message]="dialog.message"
+    [type]="dialog.type"
+    [confirmText]="dialog.confirmText"
+    [cancelText]="dialog.cancelText"
+    [loading]="procesandoDialogo()"
+    (accepted)="aceptarDialogo()"
+    (cancelled)="cerrarDialogo()"
+  />
+}

@@ -1,0 +1,98 @@
+<div class="login-wrapper">
+  <div class="screen">
+    <!-- ============ PANEL IZQUIERDO (MARCA) ============ -->
+    <div class="panel-brand" id="panelBrand">
+      <div class="world-dotmap"></div>
+      
+      <div class="routes-layer" style="display: block;">
+        <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+          <path class="route" d="M519.5,174.7 Q350,70 182.9,263.4"></path>
+          <path class="route" d="M296.3,155.6 Q245,110 182.9,263.4"></path>
+
+          <circle class="port" cx="519.5" cy="174.7" r="3"></circle>
+          <circle class="port-pulse" cx="519.5" cy="174.7" r="4"></circle>
+          <circle class="port" cx="296.3" cy="155.6" r="3"></circle>
+          <circle class="port-pulse" cx="296.3" cy="155.6" r="4" style="animation-delay:.9s"></circle>
+          <circle class="port" cx="182.9" cy="263.4" r="3"></circle>
+          <circle class="port-pulse" cx="182.9" cy="263.4" r="4" style="animation-delay:1.8s"></circle>
+
+          <circle class="moving-dot" r="2.4">
+            <animateMotion path="M519.5,174.7 Q350,70 182.9,263.4" dur="6s" repeatCount="indefinite"></animateMotion>
+          </circle>
+          <circle class="moving-dot" r="2.4">
+            <animateMotion path="M296.3,155.6 Q245,110 182.9,263.4" dur="7s" begin="1.2s" repeatCount="indefinite"></animateMotion>
+          </circle>
+        </svg>
+      </div>
+      
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      
+      <div class="scan-glow" [ngClass]="scanState()"></div>
+      <div class="scan-line" [ngClass]="scanState()"></div>
+      
+      <div class="map-scrim"></div>
+
+      <div class="brand-content" [class.wipe-reveal]="isWipeReveal()" [style.--reveal-delay]="revealDelay()" [style.--reveal-dur]="revealDur()">
+        <div class="eyebrow">Autenticación Segura</div>
+        <h2 class="company-name">
+          Verificación<br>en 2 Pasos
+        </h2>
+        <p class="description">Protegiendo el acceso al sistema central de importaciones y distribución.</p>
+      </div>
+    </div>
+
+    <!-- ============ PANEL DERECHO (FORMULARIO OTP) ============ -->
+    <div class="panel-form">
+      <div class="form-wrap">
+        <button class="back-btn" (click)="volverAlLogin()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </button>
+
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px; height:24px;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+
+        <h1 class="title">Ingresa el código</h1>
+        <p class="subtitle">Hemos enviado un código de 6 dígitos a <strong>{{ emailEnmascarado }}</strong>.</p>
+
+        <!-- Mensaje de error -->
+        <div class="error-box" [class.visible]="errorMensaje() !== null">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>{{ errorMensaje() }}</span>
+        </div>
+
+        <form [formGroup]="otpForm" (ngSubmit)="onSubmit()">
+          
+          <div class="otp-inputs">
+            <input type="text" id="digit1" formControlName="digit1" maxlength="1" (input)="onDigitInput($event, 1)" (keydown)="onKeyDown($event, 1)" autocomplete="off">
+            <input type="text" id="digit2" formControlName="digit2" maxlength="1" (input)="onDigitInput($event, 2)" (keydown)="onKeyDown($event, 2)" autocomplete="off">
+            <input type="text" id="digit3" formControlName="digit3" maxlength="1" (input)="onDigitInput($event, 3)" (keydown)="onKeyDown($event, 3)" autocomplete="off">
+            <span class="dash">-</span>
+            <input type="text" id="digit4" formControlName="digit4" maxlength="1" (input)="onDigitInput($event, 4)" (keydown)="onKeyDown($event, 4)" autocomplete="off">
+            <input type="text" id="digit5" formControlName="digit5" maxlength="1" (input)="onDigitInput($event, 5)" (keydown)="onKeyDown($event, 5)" autocomplete="off">
+            <input type="text" id="digit6" formControlName="digit6" maxlength="1" (input)="onDigitInput($event, 6)" (keydown)="onKeyDown($event, 6)" autocomplete="off">
+          </div>
+
+          <div class="row-between mt-4">
+            <span class="forgot text-gray">¿No recibiste el código?</span>
+            <a href="javascript:void(0)" class="forgot">Reenviar</a>
+          </div>
+
+          <button type="submit" class="btn-submit" [class.loading]="cargando()" [disabled]="otpForm.invalid || cargando()">
+            <span *ngIf="!cargando()">Verificar código</span>
+            <span *ngIf="cargando()">Verificando...</span>
+            <div class="btn-spinner"></div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

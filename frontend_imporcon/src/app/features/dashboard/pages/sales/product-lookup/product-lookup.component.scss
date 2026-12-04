@@ -1,0 +1,17 @@
+@use '../sales-shared';
+
+.lookup-detail {
+  @apply rounded-xl border border-slate-200 bg-slate-50 p-3;
+}
+
+.lookup-detail span {
+  @apply block text-[0.68rem] font-semibold uppercase tracking-wide text-slate-500;
+}
+
+.lookup-detail strong {
+  @apply mt-1 block text-sm text-slate-900;
+}
+
+.lookup-detail small {
+  @apply mt-1 block text-xs text-slate-500;
+}

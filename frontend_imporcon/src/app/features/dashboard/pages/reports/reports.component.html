@@ -1,0 +1,219 @@
+<section class="reports-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Información administrativa</p>
+      <h1>Reportes</h1>
+      <p>Consulta resultados consolidados y genera documentos para el seguimiento de la empresa.</p>
+    </div>
+    <div class="header-actions no-print">
+      <button type="button" class="btn secondary" (click)="exportar('pdf')" [disabled]="cargando() || !!exportando()">
+        <i class="bx bx-file-blank"></i>
+        {{ exportando() === 'pdf' ? 'Generando…' : 'Descargar PDF' }}
+      </button>
+      <button type="button" class="btn secondary" (click)="exportar('excel')" [disabled]="cargando() || !!exportando()">
+        <i class="bx bx-spreadsheet"></i>
+        {{ exportando() === 'excel' ? 'Generando…' : 'Descargar Excel' }}
+      </button>
+      <button type="button" class="btn primary" (click)="imprimir()" [disabled]="cargando()">
+        <i class="bx bx-printer"></i> Imprimir
+      </button>
+    </div>
+  </header>
+
+  <nav class="report-tabs no-print" aria-label="Tipos de reporte">
+    @for (opcion of opciones; track opcion.id) {
+      <button type="button" [class.active]="activo() === opcion.id" (click)="seleccionar(opcion.id)">
+        <i class="bx {{ opcion.icono }}"></i>
+        <span>{{ opcion.etiqueta }}</span>
+      </button>
+    }
+  </nav>
+
+  <section class="filter-panel no-print" aria-label="Filtros del reporte">
+    @if (activo() === 'inventario') {
+      <div class="field compact">
+        <label for="vista-inventario">Vista</label>
+        <select id="vista-inventario" [(ngModel)]="vistaInventario" (change)="cambiarVistaInventario()">
+          <option value="existencias">Existencias actuales</option>
+          <option value="movimientos">Historial de movimientos</option>
+        </select>
+      </div>
+    }
+
+    @if (activo() !== 'cuentas_por_cobrar' && (activo() !== 'inventario' || vistaInventario === 'movimientos')) {
+      <div class="field compact">
+        <label for="fecha-desde">Desde</label>
+        <input id="fecha-desde" type="date" [(ngModel)]="fechaDesde">
+      </div>
+      <div class="field compact">
+        <label for="fecha-hasta">Hasta</label>
+        <input id="fecha-hasta" type="date" [(ngModel)]="fechaHasta">
+      </div>
+    }
+
+    @if (activo() === 'ventas') {
+      <div class="field compact">
+        <label for="condicion">Condición</label>
+        <select id="condicion" [(ngModel)]="condicionPago">
+          <option value="">Todas</option><option value="contado">Contado</option><option value="credito">Crédito</option>
+        </select>
+      </div>
+    }
+
+    @if (activo() === 'inventario' && vistaInventario === 'existencias') {
+      <div class="field compact">
+        <label for="estado-stock">Estado de stock</label>
+        <select id="estado-stock" [(ngModel)]="estadoStock">
+          <option value="todos">Todos</option><option value="normal">Normal</option><option value="bajo_minimo">Bajo mínimo</option>
+          <option value="agotado">Agotado</option><option value="sin_apertura">Sin apertura</option>
+        </select>
+      </div>
+    }
+
+    @if (activo() === 'inventario' && vistaInventario === 'movimientos') {
+      <div class="field compact">
+        <label for="direccion">Dirección</label>
+        <select id="direccion" [(ngModel)]="direccion">
+          <option value="">Todas</option><option value="entrada">Entradas</option><option value="salida">Salidas</option>
+        </select>
+      </div>
+      <div class="field compact">
+        <label for="tipo-movimiento">Tipo</label>
+        <select id="tipo-movimiento" [(ngModel)]="tipoMovimiento">
+          <option value="">Todos</option><option value="apertura">Stock inicial</option><option value="ingreso_recepcion">Ingreso por recepción</option>
+          <option value="salida_venta">Salida por venta</option><option value="perdida">Pérdida o daño</option><option value="recuperacion">Recuperación</option>
+          <option value="ajuste_entrada">Aumento manual</option><option value="correccion">Corrección</option><option value="anulacion">Anulación</option>
+        </select>
+      </div>
+    }
+
+    @if (activo() === 'cuentas_por_cobrar') {
+      <div class="field compact">
+        <label for="estado-cobranza">Estado</label>
+        <select id="estado-cobranza" [(ngModel)]="estadoCobranza">
+          <option value="todos">Todos</option><option value="vigente">Vigente</option><option value="vencida">Vencida</option>
+        </select>
+      </div>
+    }
+
+    @if (activo() === 'abastecimiento') {
+      <div class="field compact">
+        <label for="estado-pedido">Estado</label>
+        <select id="estado-pedido" [(ngModel)]="estadoPedido">
+          <option value="">Todos</option><option value="en_preparacion">En planificación</option>
+          <option value="en_gestion_con_agente">En gestión</option><option value="confirmado">Confirmado</option><option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+    }
+
+    <div class="field search-field">
+      <label for="buscar-reporte">Buscar</label>
+      <div class="search-input"><i class="bx bx-search"></i><input id="buscar-reporte" type="search" [(ngModel)]="busqueda" (keyup.enter)="buscar()" placeholder="Código, producto o cliente"></div>
+    </div>
+    <div class="filter-actions">
+      <button type="button" class="btn primary" (click)="buscar()"><i class="bx bx-filter-alt"></i> Aplicar</button>
+      <button type="button" class="btn ghost" (click)="limpiar()">Limpiar</button>
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="state-message error-state" role="alert">
+      <i class="bx bx-error-circle"></i><div><strong>No se pudo mostrar el reporte</strong><p>{{ error() }}</p></div>
+      <button type="button" class="btn secondary no-print" (click)="cargar()">Reintentar</button>
+    </div>
+  }
+
+  @if (cargando()) {
+    <div class="summary-grid" aria-label="Cargando indicadores">
+      @for (item of [1,2,3,4]; track item) { <div class="summary-card skeleton"><span></span><strong></strong><small></small></div> }
+    </div>
+    <div class="table-card loading-table"><div></div><div></div><div></div><div></div></div>
+  } @else if (!error()) {
+    @if (activo() === 'ventas' && ventas(); as data) {
+      <div class="summary-grid">
+        <article class="summary-card blue"><span>Ventas confirmadas</span><strong>{{ data.resumen.cantidad_ventas }}</strong><small>Operaciones del periodo</small></article>
+        <article class="summary-card green"><span>Total vendido</span><strong>Bs {{ data.resumen.total_neto | number:'1.2-2' }}</strong><small>Neto después de descuentos</small></article>
+        <article class="summary-card amber"><span>Descuentos</span><strong>Bs {{ data.resumen.descuentos | number:'1.2-2' }}</strong><small>Aplicados en el periodo</small></article>
+        <article class="summary-card violet"><span>Ventas a crédito</span><strong>Bs {{ data.resumen.total_credito | number:'1.2-2' }}</strong><small>Contado: Bs {{ data.resumen.total_contado | number:'1.2-2' }}</small></article>
+      </div>
+      @if (data.productos_mas_vendidos.length) {
+        <section class="ranking-card">
+          <div><span class="ranking-label">Producto con mayor salida</span><strong>{{ data.productos_mas_vendidos[0].producto }}</strong></div>
+          <div><strong>{{ data.productos_mas_vendidos[0].cantidad_base | number }}</strong><span> unidades base</span></div>
+        </section>
+      }
+      <section class="table-card">
+        <div class="table-heading"><div><h2>Ventas confirmadas</h2><p>{{ totalRegistros() }} resultado(s) con los filtros aplicados.</p></div></div>
+        @if (data.resultados.length) {
+          <div class="table-wrap"><table><thead><tr><th>Venta</th><th>Cliente</th><th>Fecha</th><th>Condición</th><th class="numeric">Productos</th><th class="numeric">Descuento</th><th class="numeric">Total</th></tr></thead>
+          <tbody>@for (fila of data.resultados; track fila.id_venta) {<tr><td><strong>{{ fila.codigo }}</strong></td><td>{{ fila.cliente }}</td><td>{{ fila.fecha_confirmacion | date:'dd/MM/yyyy, HH:mm' }}</td><td><span class="status" [ngClass]="claseEstado(fila.condicion_pago)">{{ etiquetaEstado(fila.condicion_pago) }}</span></td><td class="numeric">{{ fila.cantidad_lineas }}</td><td class="numeric">Bs {{ fila.descuento | number:'1.2-2' }}</td><td class="numeric total">Bs {{ fila.total_neto | number:'1.2-2' }}</td></tr>}</tbody></table></div>
+        } @else { <ng-container *ngTemplateOutlet="emptyState"></ng-container> }
+      </section>
+    }
+
+    @if (activo() === 'inventario' && inventario(); as data) {
+      @if (data.vista === 'existencias') {
+        <div class="summary-grid">
+          <article class="summary-card blue"><span>Productos activos</span><strong>{{ data.resumen.total_productos }}</strong><small>Incluidos en el reporte</small></article>
+          <article class="summary-card green"><span>Stock normal</span><strong>{{ data.resumen.total_productos - data.resumen.agotados - data.resumen.bajo_minimo - data.resumen.sin_apertura }}</strong><small>Con disponibilidad adecuada</small></article>
+          <article class="summary-card amber"><span>Bajo mínimo</span><strong>{{ data.resumen.bajo_minimo }}</strong><small>Requieren seguimiento</small></article>
+          <article class="summary-card red"><span>Agotados</span><strong>{{ data.resumen.agotados }}</strong><small>Sin existencia disponible</small></article>
+        </div>
+        <section class="table-card"><div class="table-heading"><div><h2>Existencias actuales</h2><p>{{ totalRegistros() }} producto(s) encontrado(s).</p></div></div>
+          @if (data.resultados.length) {<div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Ubicación</th><th class="numeric">Existencia</th><th class="numeric">Mínimo</th><th>Estado</th></tr></thead><tbody>
+            @for (fila of data.resultados; track fila.producto_id) {<tr><td><strong>{{ fila.producto }}</strong><small>{{ fila.unidad_base }}</small></td><td>{{ fila.categoria }}</td><td>{{ ubicacionesTexto(fila.ubicaciones) }}</td><td class="numeric total">{{ fila.saldo_base === null ? 'Sin confirmar' : (fila.saldo_base | number) }}</td><td class="numeric">{{ fila.stock_minimo_base === null ? '—' : (fila.stock_minimo_base | number) }}</td><td><span class="status" [ngClass]="claseEstado(fila.estado_stock)">{{ etiquetaEstado(fila.estado_stock) }}</span></td></tr>}
+          </tbody></table></div>} @else {<ng-container *ngTemplateOutlet="emptyState"></ng-container>}
+        </section>
+      } @else {
+        <div class="summary-grid three">
+          <article class="summary-card blue"><span>Movimientos</span><strong>{{ data.resumen.cantidad_movimientos }}</strong><small>Operaciones del periodo</small></article>
+          <article class="summary-card green"><span>Entradas</span><strong>{{ data.resumen.entradas_base | number }}</strong><small>Unidades base ingresadas</small></article>
+          <article class="summary-card red"><span>Salidas</span><strong>{{ data.resumen.salidas_base | number }}</strong><small>Unidades base retiradas</small></article>
+        </div>
+        <section class="table-card"><div class="table-heading"><div><h2>Historial de movimientos</h2><p>{{ totalRegistros() }} movimiento(s) encontrado(s).</p></div></div>
+          @if (data.resultados.length) {<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Referencia</th><th>Responsable</th><th class="numeric">Cantidad base</th></tr></thead><tbody>
+            @for (fila of data.resultados; track fila.movimiento_id) {<tr><td>{{ fila.fecha | date:'dd/MM/yyyy, HH:mm' }}</td><td><strong>{{ fila.producto }}</strong><small>{{ fila.presentacion }}</small></td><td><span class="status" [ngClass]="claseEstado(fila.direccion)">{{ etiquetaEstado(fila.tipo) }}</span></td><td>{{ fila.referencia || 'Sin referencia' }}<small>{{ fila.motivo || 'Sin observación' }}</small></td><td>{{ fila.responsable }}</td><td class="numeric total">{{ fila.direccion === 'salida' ? '−' : '+' }}{{ fila.cantidad_base | number }}</td></tr>}
+          </tbody></table></div>} @else {<ng-container *ngTemplateOutlet="emptyState"></ng-container>}
+        </section>
+      }
+    }
+
+    @if (activo() === 'cuentas_por_cobrar' && cobranza(); as data) {
+      <div class="summary-grid three">
+        <article class="summary-card blue"><span>Créditos activos</span><strong>{{ data.resumen.creditos_activos }}</strong><small>Con saldo pendiente</small></article>
+        <article class="summary-card violet"><span>Deuda total</span><strong>Bs {{ data.resumen.deuda_total | number:'1.2-2' }}</strong><small>Saldo por cobrar</small></article>
+        <article class="summary-card red"><span>Deuda vencida</span><strong>Bs {{ data.resumen.deuda_vencida | number:'1.2-2' }}</strong><small>Al {{ data.fecha_corte | date:'dd/MM/yyyy' }}</small></article>
+      </div>
+      <section class="table-card"><div class="table-heading"><div><h2>Cuentas por cobrar</h2><p>{{ totalRegistros() }} crédito(s) con saldo pendiente.</p></div></div>
+        @if (data.resultados.length) {<div class="table-wrap"><table><thead><tr><th>Venta</th><th>Cliente</th><th>Próximo vencimiento</th><th class="numeric">Financiado</th><th class="numeric">Saldo</th><th class="numeric">Vencido</th><th>Estado</th></tr></thead><tbody>
+          @for (fila of data.resultados; track fila.plan_id) {<tr><td><strong>{{ fila.venta }}</strong></td><td>{{ fila.cliente }}</td><td>{{ fila.proximo_vencimiento ? (fila.proximo_vencimiento | date:'dd/MM/yyyy') : 'Sin cuotas pendientes' }}</td><td class="numeric">Bs {{ fila.total_financiado | number:'1.2-2' }}</td><td class="numeric total">Bs {{ fila.saldo | number:'1.2-2' }}</td><td class="numeric overdue">Bs {{ fila.saldo_vencido | number:'1.2-2' }}<small>{{ fila.cuotas_vencidas }} cuota(s)</small></td><td><span class="status" [ngClass]="claseEstado(fila.estado)">{{ etiquetaEstado(fila.estado) }}</span></td></tr>}
+        </tbody></table></div>} @else {<ng-container *ngTemplateOutlet="emptyState"></ng-container>}
+      </section>
+    }
+
+    @if (activo() === 'abastecimiento' && abastecimiento(); as data) {
+      <div class="summary-grid">
+        <article class="summary-card blue"><span>Total de pedidos</span><strong>{{ data.resumen.total_pedidos }}</strong><small>En el periodo consultado</small></article>
+        <article class="summary-card amber"><span>En planificación</span><strong>{{ data.resumen.en_planificacion }}</strong><small>Pendientes de gestión</small></article>
+        <article class="summary-card violet"><span>En gestión</span><strong>{{ data.resumen.en_gestion }}</strong><small>Trabajando con agente</small></article>
+        <article class="summary-card green"><span>En tránsito</span><strong>{{ data.resumen.en_transito }}</strong><small>Confirmados sin recepción final</small></article>
+      </div>
+      <section class="table-card"><div class="table-heading"><div><h2>Seguimiento de abastecimiento</h2><p>{{ totalRegistros() }} pedido(s) encontrado(s).</p></div></div>
+        @if (data.resultados.length) {<div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Agente</th><th>Estado</th><th>Contenedor</th><th class="numeric">Líneas embarcadas</th><th class="numeric">Total RMB</th><th>Incidencias</th></tr></thead><tbody>
+          @for (fila of data.resultados; track fila.pedido_id) {<tr><td><strong>{{ fila.pedido }}</strong><small>{{ fila.fecha_creacion | date:'dd/MM/yyyy' }}</small></td><td>{{ fila.agente }}</td><td><span class="status" [ngClass]="claseEstado(fila.estado)">{{ etiquetaEstado(fila.estado) }}</span></td><td>{{ fila.contenedor || 'Sin asignar' }}<small>{{ fila.estado_recepcion ? etiquetaEstado(fila.estado_recepcion) : 'Recepción pendiente' }}</small></td><td class="numeric">{{ fila.lineas_embarcadas }} / {{ fila.lineas_planificadas }}</td><td class="numeric total">¥ {{ fila.total_rmb | number:'1.2-2' }}</td><td><span [class.overdue]="fila.incidencias_pendientes > 0">{{ fila.incidencias_pendientes }} pendiente(s)</span></td></tr>}
+        </tbody></table></div>} @else {<ng-container *ngTemplateOutlet="emptyState"></ng-container>}
+      </section>
+    }
+
+    @if (totalRegistros() > 0) {
+      <footer class="pagination no-print">
+        <span>Página {{ pagina() }} de {{ totalPaginas() }} · {{ totalRegistros() }} registros</span>
+        <div><button type="button" (click)="irPagina(pagina() - 1)" [disabled]="pagina() === 1"><i class="bx bx-chevron-left"></i> Anterior</button><button type="button" (click)="irPagina(pagina() + 1)" [disabled]="pagina() === totalPaginas()">Siguiente <i class="bx bx-chevron-right"></i></button></div>
+      </footer>
+    }
+  }
+</section>
+
+<ng-template #emptyState>
+  <div class="empty-state"><i class="bx bx-file-find"></i><strong>No hay resultados</strong><p>Prueba cambiando los filtros del reporte.</p></div>
+</ng-template>

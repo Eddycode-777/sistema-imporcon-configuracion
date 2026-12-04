@@ -1,0 +1,79 @@
+<div class="modal-backdrop" (click)="cerrarModal()">
+  <div class="modal-panel" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">{{ usuario ? 'Editar Usuario' : 'Nuevo Usuario' }}</h3>
+      <button class="btn-close" (click)="cerrarModal()">
+        <i class="bx bx-x"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="error-box" [class.visible]="errorMensaje() !== null">
+        <i class="bx bxs-error-circle"></i>
+        <span>{{ errorMensaje() }}</span>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+        <div class="form-grid">
+          
+          <div class="field">
+            <label>Nombre Completo</label>
+            <div class="field-input">
+              <input type="text" formControlName="nombre_completo" placeholder="Ej. Juan Pérez">
+            </div>
+            <small class="text-error" *ngIf="userForm.get('nombre_completo')?.touched && userForm.get('nombre_completo')?.invalid">
+              Requerido
+            </small>
+          </div>
+
+          <div class="field" *ngIf="!usuario">
+            <label>Nombre de Usuario</label>
+            <div class="field-input">
+              <input type="text" formControlName="username" placeholder="Ej. juanperez" [readonly]="usuario !== null">
+            </div>
+            <small class="text-error" *ngIf="userForm.get('username')?.touched && userForm.get('username')?.invalid">
+              Requerido (mín. 3 letras)
+            </small>
+          </div>
+          
+          <div class="field" *ngIf="!usuario">
+            <label>Correo Electrónico</label>
+            <div class="field-input">
+              <input type="email" formControlName="email" placeholder="juan@imporcon.com" [readonly]="usuario !== null">
+            </div>
+            <small class="text-error" *ngIf="userForm.get('email')?.touched && userForm.get('email')?.invalid">
+              Correo inválido
+            </small>
+          </div>
+
+          <div class="field">
+            <label>Rol del Sistema</label>
+            <div *ngIf="usuario?.nombre_rol !== 'ADMINISTRADOR'; else rolAdministrador" class="field-input select-wrap">
+              <select formControlName="id_rol">
+                <option [ngValue]="null" disabled>Seleccione un rol</option>
+                <option *ngFor="let rol of rolesDisponibles()" [ngValue]="rol.id_rol">
+                  {{ nombreVisibleRol(rol) }}
+                </option>
+              </select>
+              <i class="bx bx-chevron-down select-icon"></i>
+            </div>
+            <ng-template #rolAdministrador>
+              <div class="field-input">
+                <input type="text" value="Administrador" disabled>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn-primary" [class.loading]="cargando()" [disabled]="userForm.invalid || cargando()">
+            <span *ngIf="!cargando()">{{ usuario ? 'Guardar Cambios' : 'Crear Usuario' }}</span>
+            <span *ngIf="cargando()">Procesando...</span>
+            <div class="btn-spinner"></div>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

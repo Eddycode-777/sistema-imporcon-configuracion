@@ -1,0 +1,78 @@
+<section class="payments-surface mx-auto max-w-7xl space-y-3 text-[0.72rem]">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div><p class="text-[.62rem] font-bold uppercase tracking-[.08em] text-blue-600">Ventas · Cobros</p><h2 class="mt-0.5 font-display text-xl font-bold text-slate-900">Estado de cuenta y cobros</h2><p class="mt-0.5 text-xs text-slate-600">Consulta las deudas, selecciona una venta o cuota y registra el pago.</p></div>
+    <a routerLink="/dashboard/ventas/ventas" class="secondary-button"><i class="bx bx-arrow-back"></i>Ventas</a>
+  </header>
+
+  <article class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+    <div class="grid gap-3 lg:grid-cols-[minmax(18rem,1fr)_auto] lg:items-end">
+      <label class="field">Buscar cliente con deuda
+        <div class="relative"><i class="bx bx-search absolute left-2.5 top-2 text-slate-400"></i><input class="control pl-8" type="search" [(ngModel)]="busqueda" (ngModelChange)="clienteId=null;deuda.set(null);limpiarSeleccion()" placeholder="Nombre o número de documento"></div>
+      </label>
+      @if(clienteId){<button class="secondary-button" (click)="cambiarCliente()"><i class="bx bx-transfer"></i>Cambiar cliente</button>}
+    </div>
+    @if(!clienteId&&busqueda.trim()){
+      <div class="mt-2 max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+        @for(c of clientesFiltrados();track c.id_cliente){<button class="flex w-full items-center justify-between border-b border-slate-100 px-3 py-2 text-left last:border-0 hover:bg-blue-50" (click)="elegirCliente(c)"><span><strong class="block text-slate-800">{{c.nombre_completo}}</strong><small class="text-slate-500">{{c.ci||'Sin documento'}}</small></span><strong class="text-blue-700">Deuda Bs {{c.deuda_total}}</strong></button>}
+        @if(!clientesFiltrados().length){<p class="p-3 text-center text-slate-500">No se encontraron clientes con deuda.</p>}
+      </div>
+    }
+    @if(!clientesConDeuda().length){<p class="mt-2 rounded-lg bg-emerald-50 p-2 text-emerald-800">No existen clientes con deuda pendiente.</p>}
+  </article>
+
+  @if(deuda();as cuenta){
+    <section class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <article class="account-summary"><span>Cliente</span><strong>{{cuenta.cliente.nombre_completo}}</strong><small>{{cuenta.cliente.ci||'Sin documento'}} · {{cuenta.cliente.clasificacion}}</small></article>
+      <article class="account-summary"><span>Estado del crédito</span><strong class="capitalize">{{cuenta.cliente.estado_credito}}</strong><small>Registrado en Clientes</small></article>
+      <article class="account-summary account-summary-debt"><span>Deuda total</span><strong>Bs {{cuenta.deuda_total}}</strong><small>{{cuenta.ventas.length}} venta(s) pendiente(s)</small></article>
+      <article class="account-summary" [class.account-summary-overdue]="deudaVencida()>0"><span>Deuda vencida</span><strong>Bs {{deudaVencida()|number:'1.2-2'}}</strong><small>@if(proximoVencimiento();as cuota){Próximo vencimiento {{cuota.fecha_vencimiento|date:'dd/MM/yyyy'}}}@else{Sin cuotas pendientes}</small></article>
+    </section>
+
+    <div class="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <section class="min-w-0 space-y-3">
+        <div><h3 class="text-sm font-bold text-slate-900">Ventas y cuotas pendientes</h3><p class="text-[.68rem] text-slate-600">Selecciona exactamente la deuda que el cliente desea pagar.</p></div>
+        @for(v of cuenta.ventas;track v.id_venta){
+          <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <header class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
+              <div><strong class="text-xs text-slate-900">{{v.codigo}}</strong><small class="ml-2 text-slate-500">{{v.fecha_confirmacion|date:'dd/MM/yyyy'}}</small></div>
+              <div class="text-right"><span class="block text-[.62rem] text-slate-500">Deuda de la venta</span><strong class="text-sm text-slate-900">Bs {{v.saldo}}</strong></div>
+            </header>
+            @if(v.plan_pago;as plan){
+              <div class="flex flex-wrap gap-x-5 gap-y-1 border-b border-blue-100 bg-blue-50 px-3 py-2 text-[.66rem] text-blue-900"><span><b>Plan {{plan.frecuencia}}</b> · {{plan.numero_cuotas}} cuotas</span><span>Interés mensual {{plan.tasa_interes_mensual}}%</span><span>Saldo del plan Bs {{plan.saldo_plan}}</span></div>
+              <div class="overflow-x-auto"><table class="installment-table"><thead><tr><th>Cuota</th><th>Vencimiento</th><th>Total</th><th>Pagado</th><th>Deuda</th><th>Estado</th><th></th></tr></thead><tbody>
+                @for(c of plan.cuotas;track c.id_cuota){<tr [class.selected-row]="seleccion()?.cuotaId===c.id_cuota"><td class="font-bold">#{{c.numero}}</td><td>{{c.fecha_vencimiento|date:'dd/MM/yyyy'}}</td><td>Bs {{c.monto_total}}</td><td>Bs {{c.monto_pagado}}</td><td class="font-semibold">Bs {{c.saldo}}</td><td><span class="installment-status status-{{c.estado}}">{{etiquetaCuota(c.estado)}}</span>@if(tienePendienteAnterior(v,c)&&c.estado!=='pagada'){<small class="mt-0.5 block text-amber-700">Tiene cuotas anteriores</small>}</td><td><button class="select-debt-button" [disabled]="c.estado==='pagada'" (click)="seleccionarCuota(v,c)">{{c.estado==='pagada'?'Pagada':'Pagar'}}</button></td></tr>}
+              </tbody></table></div>
+            }@else{
+              <div class="flex flex-col gap-2 bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between"><div><strong class="text-xs text-amber-900">Plan pendiente de regularización</strong><p class="mt-0.5 text-[.66rem] text-amber-800">Esta venta histórica necesita un cronograma antes de registrar nuevos cobros.</p></div><a class="select-debt-button" [routerLink]="['/dashboard/ventas/ventas',v.id_venta]">Crear plan</a></div>
+            }
+          </article>
+        }
+      </section>
+
+      <aside class="xl:sticky xl:top-2">
+        <article class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+          <h3 class="text-xs font-bold text-slate-900">Registrar cobro</h3>
+          @if(seleccion();as s){
+            <div class="mt-2 rounded-lg border border-blue-200 bg-blue-50 p-2"><span class="block text-[.62rem] font-semibold text-blue-700">Deuda seleccionada</span><strong class="text-xs text-blue-950">{{s.descripcion}}</strong><span class="mt-1 block text-[.66rem] text-blue-800">Saldo: Bs {{s.saldo|number:'1.2-2'}}</span></div>
+            <label class="field mt-3">Monto que pagará (Bs)<input class="control" type="number" min=".01" [max]="s.saldo" step=".01" [(ngModel)]="monto"></label>
+            <label class="field mt-3">Medio de pago<select class="control" [(ngModel)]="medio"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="qr">QR</option><option value="otro">Otro</option></select></label>
+            @if(medio==='efectivo'){<label class="field mt-3">Dinero recibido (Bs)<input class="control" type="number" min=".01" step=".01" [(ngModel)]="recibido"></label><p class="mt-2 text-[.68rem] font-semibold text-emerald-700">Cambio a devolver: Bs {{cambio()|number:'1.2-2'}}</p>}@else{<label class="field mt-3">Referencia (opcional)<input class="control" [(ngModel)]="referencia"></label>}
+            <label class="field mt-3">Observación (opcional)<textarea class="control" rows="2" [(ngModel)]="observacion"></textarea></label>
+            <button class="primary-button mt-3 w-full" (click)="registrar()"><i class="bx bx-check"></i>Confirmar cobro</button>
+          }@else{
+            <div class="mt-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-500"><i class="bx bx-pointer mb-1 block text-2xl"></i>Selecciona una venta o una cuota pendiente.</div>
+          }
+        </article>
+      </aside>
+    </div>
+  }
+
+  <section class="table-card">
+    <header class="flex items-center justify-between border-b border-slate-200 p-3"><div><h3 class="text-xs font-bold text-slate-900">Historial de pagos</h3><p class="text-[.65rem] text-slate-500">{{deuda()?'Pagos del cliente seleccionado':'Últimos pagos registrados'}}</p></div></header>
+    <div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Recibo</th><th>Fecha</th><th>Aplicado a</th><th>Medio</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody>
+      @for(p of pagos();track p.id_pago){<tr><td class="font-semibold text-slate-800">{{p.codigo}}</td><td>{{p.fecha_pago|date:'dd/MM/yyyy HH:mm'}}</td><td>{{destinoPago(p)}}</td><td class="capitalize">{{p.medios[0]?.medio||'—'}}</td><td>Bs {{p.monto_total_aplicado}}</td><td><span class="status" [class.status-preparado]="p.estado==='confirmado'" [class.status-cancelado]="p.estado==='anulado'">{{p.estado}}</span></td><td><div class="flex gap-1"><button class="icon-button" (click)="imprimir(p.id_pago)" title="Imprimir recibo"><i class="bx bx-printer"></i></button>@if(p.estado==='confirmado'){<button class="icon-button" (click)="anular(p)" title="Anular"><i class="bx bx-undo"></i></button>}</div></td></tr>}
+      @if(!pagos().length){<tr><td colspan="7" class="py-8 text-center text-slate-500">No hay pagos para mostrar.</td></tr>}
+    </tbody></table></div>
+  </section>
+</section>
+<app-sales-dialog-host />

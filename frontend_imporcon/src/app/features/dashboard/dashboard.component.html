@@ -1,0 +1,239 @@
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     IMPORCON — Dashboard Shell
+     Layout: Sidebar fijo + Topbar + Router-outlet
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+<div
+  class="dashboard-wrapper"
+  [class.sidebar-collapsed]="sidebarCollapsed()"
+  [class.mobile-open]="mobileOpen()"
+>
+
+  <!-- ─────────────────────────────────────────────────────────────────────────
+       OVERLAY móvil (oscurece el contenido cuando el sidebar está abierto)
+       ───────────────────────────────────────────────────────────────────────── -->
+  <div class="sidebar-overlay" (click)="toggleMobile()"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SIDEBAR
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <!-- ── Logo / Marca ──────────────────────────────────────────────── -->
+    <div
+      class="sidebar-brand"
+      [class.collapsed-brand]="sidebarCollapsed()"
+      (click)="sidebarCollapsed() ? toggleSidebar() : null"
+      [title]="sidebarCollapsed() ? 'Clic para expandir menú' : ''"
+      [style.cursor]="sidebarCollapsed() ? 'pointer' : 'default'"
+    >
+      <div class="brand-icon-wrap">
+        <div class="brand-icon" [title]="sidebarCollapsed() ? 'Expandir menú' : 'IMPORCON S.R.L.'">
+          <i class="bx" [class.bx-package]="!sidebarCollapsed()" [class.bx-chevrons-right]="sidebarCollapsed()"></i>
+        </div>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">IMPORCON</span>
+        <span class="brand-sub">S.R.L.</span>
+      </div>
+      <!-- Botón colapsar (escritorio) -->
+      @if (!sidebarCollapsed()) {
+        <button
+          class="btn-collapse"
+          (click)="toggleSidebar(); $event.stopPropagation()"
+          title="Colapsar menú"
+          aria-label="Colapsar menú"
+        >
+          <i class="bx bx-chevrons-left"></i>
+        </button>
+      }
+    </div>
+
+    <!-- ── Chip de rol activo ─────────────────────────────────────────── -->
+    <div class="sidebar-role-chip">
+      <span class="role-dot" [class.admin]="esAdmin()"></span>
+      <span class="role-label">{{ nombreRol() }}</span>
+    </div>
+
+    <!-- ── Navegación principal ───────────────────────────────────────── -->
+    <nav class="sidebar-nav" aria-label="Navegación principal">
+      @for (seccion of secciones(); track seccion) {
+        <!-- Separador de sección -->
+        <div class="nav-section-label">
+          <span>{{ seccion }}</span>
+        </div>
+
+        <!-- Items de la sección -->
+        @for (item of itemsPorSeccion(seccion); track item.route) {
+          <a
+            class="nav-item"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [title]="sidebarCollapsed() ? item.label : ''"
+            (click)="setActiveModule(item.label)"
+          >
+            <span class="nav-icon">
+              <i class="bx {{ item.icon }}"></i>
+            </span>
+            <span class="nav-label">{{ item.label }}</span>
+            @if (item.badge) {
+              <span class="nav-badge">{{ item.badge }}</span>
+            }
+          </a>
+        }
+      }
+    </nav>
+
+    <!-- ── Footer del sidebar: botón de cierre de sesión ──────────────────── -->
+    <div class="sidebar-footer">
+      <button
+        class="btn-sidebar-logout"
+        (click)="confirmarCerrarSesion()"
+        [title]="sidebarCollapsed() ? 'Cerrar sesión' : ''"
+        aria-label="Cerrar sesión"
+      >
+        <span class="sidebar-logout-icon"><i class="bx bx-log-out"></i></span>
+        <span class="sidebar-logout-label">Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       ÁREA PRINCIPAL (topbar + contenido)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="main-area">
+
+    <!-- ── Topbar ─────────────────────────────────────────────────────── -->
+    <header class="topbar">
+
+      <!-- Hamburger (móvil) -->
+      <button
+        class="btn-hamburger"
+        (click)="toggleMobile()"
+        aria-label="Abrir menú"
+      >
+        <i class="bx bx-menu"></i>
+      </button>
+
+      <!-- Título de la página activa -->
+      <div class="topbar-title">
+        <h1 class="page-title">{{ activeModule() }}</h1>
+        <nav class="breadcrumb" aria-label="Migas de pan">
+          <span>IMPORCON</span>
+          <i class="bx bx-chevron-right"></i>
+          <span>{{ activeModule() }}</span>
+        </nav>
+      </div>
+
+      <!-- Barra de búsqueda global -->
+      <div class="topbar-search">
+        <i class="bx bx-search search-icon"></i>
+        <input
+          type="search"
+          placeholder="Buscar productos, pedidos, clientes…"
+          aria-label="Búsqueda global"
+          id="topbar-search-input"
+        />
+        <kbd class="search-kbd">Ctrl K</kbd>
+      </div>
+
+      <!-- Acciones de la topbar -->
+      <div class="topbar-actions">
+
+        @if (esAdmin()) {
+        <!-- Botón notificaciones -->
+        <div class="notif-wrap">
+          <button
+            class="topbar-icon-btn notif-btn"
+            (click)="toggleNotifications(); $event.stopPropagation()"
+            [class.active]="notificationsOpen()"
+            aria-label="Notificaciones"
+          >
+            <i class="bx bxs-bell"></i>
+            @if (notificacionesPendientes() > 0) {
+              <span class="badge-dot">{{ notificacionesPendientes() > 99 ? '99+' : notificacionesPendientes() }}</span>
+            }
+          </button>
+
+          <!-- Dropdown de notificaciones -->
+          @if (notificationsOpen()) {
+            <div class="notif-dropdown" role="dialog" aria-label="Panel de notificaciones">
+              <div class="dropdown-header">
+                <span class="dropdown-title">Notificaciones</span>
+                <span class="dropdown-count">{{ notificacionesPendientes() }} pendiente(s)</span>
+              </div>
+              <ul class="notif-list">
+                @for (n of notificaciones(); track n.id_notificacion) {
+                  <li class="notif-item" [class.alerta]="n.nivel === 'advertencia'" [class.critica]="n.nivel === 'critica'" [class.info]="n.nivel === 'info'" (click)="abrirNotificacion(n)">
+                    <span class="notif-icon"><i class="bx {{ iconoNotificacion(n) }}"></i></span>
+                    <div class="notif-body">
+                      <strong>{{ n.titulo }}</strong>
+                      <p>{{ n.mensaje }}</p>
+                      <span>{{ tiempoNotificacion(n.fecha_creacion) }}</span>
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="notif-empty"><i class="bx bx-check-circle"></i><span>No tienes notificaciones pendientes.</span></li>
+                }
+              </ul>
+              <div class="dropdown-footer">
+                <a routerLink="/dashboard/notificaciones" (click)="notificationsOpen.set(false)">Ver historial</a>
+                @if (notificacionesPendientes() > 0) {
+                  <button type="button" (click)="marcarTodasLeidas()">Marcar todas como leídas</button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        }
+
+        <!-- Avatar / Menú de usuario -->
+        <div class="user-wrap">
+          <button
+            class="topbar-user-btn user-btn"
+            (click)="toggleUserMenu(); $event.stopPropagation()"
+            [class.active]="userMenuOpen()"
+            aria-label="Menú de usuario"
+          >
+            <div class="topbar-avatar">{{ iniciales() }}</div>
+            <div class="topbar-user-info">
+              <span class="tu-name">{{ usuario()?.nombre_completo }}</span>
+              <span class="tu-role">{{ nombreRol() }}</span>
+            </div>
+            <i class="bx bx-chevron-down chevron" [class.rotated]="userMenuOpen()"></i>
+          </button>
+
+          <!-- Dropdown de usuario -->
+          @if (userMenuOpen()) {
+            <div class="user-dropdown" role="menu">
+              <div class="ud-header">
+                <div class="ud-avatar">{{ iniciales() }}</div>
+                <div>
+                  <p class="ud-name">{{ usuario()?.nombre_completo }}</p>
+                  <p class="ud-username">@{{ usuario()?.username }}</p>
+                </div>
+              </div>
+              <ul class="ud-list">
+                <li><a routerLink="/dashboard/perfil" (click)="userMenuOpen.set(false)"><i class="bx bxs-user"></i> Mi perfil</a></li>
+                <li><a routerLink="/dashboard/sesiones" (click)="userMenuOpen.set(false)"><i class="bx bx-desktop"></i> Sesiones activas</a></li>
+              </ul>
+              <div class="ud-divider"></div>
+              <button class="ud-logout" (click)="confirmarCerrarSesion()">
+                <i class="bx bx-log-out"></i> Cerrar sesión
+              </button>
+            </div>
+          }
+        </div>
+
+      </div>
+    </header>
+
+    <!-- ── Contenido de la ruta activa ────────────────────────────────── -->
+    <main class="content-area" id="main-content" tabindex="-1">
+      <router-outlet />
+    </main>
+
+  </div><!-- /main-area -->
+
+</div><!-- /dashboard-wrapper -->
+@if(dialogoSesion();as dialog){<app-action-dialog [title]="dialog.title" [message]="dialog.message" [type]="dialog.type" [confirmText]="dialog.confirmText" [cancelText]="dialog.cancelText" [loading]="cerrandoSesion()" (accepted)="aceptarDialogoSesion()" (cancelled)="cerrarDialogoSesion()" />}

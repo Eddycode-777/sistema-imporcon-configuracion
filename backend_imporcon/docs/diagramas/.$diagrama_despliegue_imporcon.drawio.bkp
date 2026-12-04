@@ -1,0 +1,147 @@
+<mxfile host="Electron" agent="Codex">
+  <diagram id="despliegue-imporcon" name="Diagrama de despliegue">
+    <mxGraphModel dx="1963" dy="1193" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2300" pageHeight="1350" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cliente_box" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;device&amp;gt;&amp;gt; Equipo del usuario&lt;/b&gt;&lt;br&gt;Administrador · Jefe de Almacén · Auxiliar de Almacén" vertex="1">
+          <mxGeometry height="480" width="420" x="270" y="372.5" as="geometry" />
+        </mxCell>
+        <mxCell id="servidor_box" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;node&amp;gt;&amp;gt; Servidor VPS de producción&lt;/b&gt;&lt;br&gt;DigitalOcean Droplet · Ubuntu Server" vertex="1">
+          <mxGeometry height="810" width="1060" x="730" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="docker_box" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#FFFFFF;strokeColor=#555555;dashed=1;dashPattern=8 4;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;executionEnvironment&amp;gt;&amp;gt; Docker Engine&lt;/b&gt;&lt;br&gt;Red privada de contenedores" vertex="1">
+          <mxGeometry height="700" width="980" x="750" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="externos_box" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;SERVICIOS EXTERNOS&lt;/b&gt;" vertex="1">
+          <mxGeometry height="810" width="280" x="1810" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e_scanner_browser" edge="1" parent="1" source="scanner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="browser" value="USB / HID">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="365" y="707.5" />
+              <mxPoint x="365" y="707.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_browser_printer" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="printer" value="impresión local">
+          <mxGeometry relative="1" x="-0.1667" as="geometry">
+            <Array as="points">
+              <mxPoint x="510" y="677.5" />
+              <mxPoint x="510" y="677.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_browser_internet" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="internet" value="HTTPS · 443">
+          <mxGeometry relative="1" x="0.3887" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="500" />
+              <mxPoint x="240" y="212.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_internet_nginx" edge="1" parent="1" source="internet" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="nginx" value="HTTPS · TLS · 443">
+          <mxGeometry relative="1" x="0.1298" y="27" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="640" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_nginx_backend" edge="1" parent="1" source="nginx" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="backend" value="proxy HTTP · 8000">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_backend_db" edge="1" parent="1" source="backend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.7;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="postgres" value="PostgreSQL · TCP 5432">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1090" y="368" />
+              <mxPoint x="1090" y="608" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_backend_redis" edge="1" parent="1" source="backend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="redis" value="caché · TCP 6379">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_backend_volume" edge="1" parent="1" source="backend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="volume" value="modelos: lectura · archivos: E/S">
+          <mxGeometry relative="1" x="0.2609" as="geometry">
+            <Array as="points">
+              <mxPoint x="1450" y="470" />
+              <mxPoint x="1450" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_db_backup" edge="1" parent="1" source="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="backup" value="pg_dump programado">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_backend_brevo" edge="1" parent="1" source="backend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="brevo" value="SMTP/TLS · 587">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1680" y="300" />
+              <mxPoint x="1810" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_backend_turnstile" edge="1" parent="1" source="backend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="turnstile" value="HTTPS · 443 · validación CAPTCHA">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1690" y="400" />
+              <mxPoint x="1810" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_colab_volume" edge="1" parent="1" source="colab" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;dashPattern=7 4;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;" target="volume" value="exportación e instalación de modelos JSON">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_backup_spaces" edge="1" parent="1" source="backup" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=open;endFill=0;fontSize=18;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=10;entryPerimeter=0;" target="spaces" value="HTTPS/S3 · backup cifrado">
+          <mxGeometry relative="1" x="0.011" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="827.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="browser" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacing=0;overflow=hidden;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;table-layout:fixed;margin:0;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;border-bottom:1px solid #000;padding:6px 8px;font-weight:bold;text-align:left;&quot;&gt;&amp;lt;&amp;lt;executionEnvironment&amp;gt;&amp;gt; Navegador web&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px;text-align:left;vertical-align:top;&quot;&gt;&amp;lt;&amp;lt;artifact&amp;gt;&amp;gt; Aplicación Angular&lt;br&gt;HTML · CSS · JavaScript&lt;br&gt;Comunicación REST / JSON&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="145" width="350" x="305" y="457.5" as="geometry" />
+        </mxCell>
+        <mxCell id="scanner" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;device&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;Lector de código de barras" vertex="1">
+          <mxGeometry height="90" width="160" x="305" y="697.5" as="geometry" />
+        </mxCell>
+        <mxCell id="printer" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;device&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;Impresora térmica" vertex="1">
+          <mxGeometry height="90" width="160" x="475" y="697.5" as="geometry" />
+        </mxCell>
+        <mxCell id="internet" parent="1" style="shape=cloud;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=18;" value="INTERNET" vertex="1">
+          <mxGeometry height="105" width="160" x="450" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="nginx" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacing=0;overflow=hidden;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;table-layout:fixed;margin:0;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;border-bottom:1px solid #000;padding:6px 8px;font-weight:bold;text-align:left;&quot;&gt;&amp;lt;&amp;lt;container&amp;gt;&amp;gt; Nginx&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px;text-align:left;vertical-align:top;&quot;&gt;Terminación TLS&lt;br&gt;Reverse proxy de /api&lt;br&gt;Sirve archivos Angular&lt;br&gt;Rate limiting&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="150" width="210" x="815" y="255" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacing=0;overflow=hidden;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;table-layout:fixed;margin:0;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td style=&quot;border-bottom:1px solid #000;padding:6px 8px;font-weight:bold;text-align:left;&quot;&gt;&amp;lt;&amp;lt;container&amp;gt;&amp;gt; Backend API&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:8px;text-align:left;vertical-align:top;&quot;&gt;Python · Django · DRF&lt;br&gt;Gunicorn&lt;br&gt;API REST / JSON&lt;br&gt;Ejecución de modelos Prophet&lt;br&gt;Lógica de negocio y seguridad&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="190" width="300" x="1210" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;database&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;PostgreSQL 16&lt;br&gt;Datos transaccionales&lt;br&gt;Volumen persistente" vertex="1">
+          <mxGeometry height="125" width="245" x="815" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;cache&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;Redis&lt;br&gt;Caché de consultas" vertex="1">
+          <mxGeometry height="125" width="225" x="1120" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="volume" parent="1" style="shape=folder;tabWidth=60;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=15;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;volume&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;Archivos persistentes&lt;br&gt;Media y documentos&lt;br&gt;Logs de aplicación&lt;br&gt;Modelos Prophet JSON" vertex="1">
+          <mxGeometry height="145" width="225" x="1370" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="backup" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;process&amp;gt;&amp;gt; Respaldo&lt;/b&gt;&lt;br&gt;Tarea programada&lt;br&gt;Verificación y retención" vertex="1">
+          <mxGeometry height="100" width="250" x="815" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="brevo" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;externalService&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;Brevo SMTP&lt;br&gt;Correos transaccionales" vertex="1">
+          <mxGeometry height="105" width="225" x="1830" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="turnstile" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;externalService&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;Cloudflare Turnstile&lt;br&gt;Validación CAPTCHA" vertex="1">
+          <mxGeometry height="105" width="225" x="1830" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="colab" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;externalEnvironment&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;Google Colab&lt;br&gt;Entrenamiento y evaluación Prophet&lt;br&gt;Exportación de artefactos JSON" vertex="1">
+          <mxGeometry height="135" width="245" x="1830" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="spaces" parent="1" style="shape=folder;tabWidth=70;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=15;fillColor=#FFFFFF;strokeColor=#000000;fontSize=18;" value="&lt;b&gt;&amp;lt;&amp;lt;externalStorage&amp;gt;&amp;gt;&lt;/b&gt;&lt;br&gt;DigitalOcean Spaces&lt;br&gt;Respaldos fuera del servidor" vertex="1">
+          <mxGeometry height="125" width="225" x="1830" y="755" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

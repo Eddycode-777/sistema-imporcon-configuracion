@@ -1,0 +1,425 @@
+<nav class="detail-nav" [class.planning-nav]="pedido()?.estado==='en_preparacion'" [class.management-nav]="pedido()?.estado==='en_gestion_con_agente'" [class.confirmed-nav]="pedido()?.estado==='confirmado'"><a class="back-icon compact-back" routerLink="/dashboard/importaciones" aria-label="Volver a pedidos" title="Volver a pedidos"><span aria-hidden="true">&lt;&lt;</span></a><span>@if(pedido()?.estado==='en_gestion_con_agente'){<button type="button" class="secondary" (click)="abrirImportacion()"><i class="bx bx-check-shield" aria-hidden="true"></i> Pasar a confirmación</button>}@if(pedido()?.estado==='confirmado'){<a class="secondary" [routerLink]="['/dashboard/importaciones/pedidos',id,'recepcion']"><i class="bx bx-package" aria-hidden="true"></i> Recepción</a>}</span></nav>
+@if(enlaceGenerado();as enlace){<div class="quote-modal-backdrop" (click)="enlaceGenerado.set(null)"><section class="quote-modal quote-access-modal" role="dialog" aria-modal="true" aria-labelledby="quote-link-title" (click)="$event.stopPropagation()"><button class="modal-close" type="button" aria-label="Cerrar" (click)="enlaceGenerado.set(null)"><i class="bx bx-x"></i></button><h2 id="quote-link-title">{{enlace.tipo==='cotizacion'?'Compartir cotización':'Compartir confirmación'}}</h2><p>{{enlace.tipo==='cotizacion'?'El agente abrirá el formulario desde este enlace y sus respuestas llegarán automáticamente al sistema. No se enviarán correos.':'Comparte el acceso a la confirmación.'}}</p><qrcode [qrdata]="enlace.url" [width]="190" [errorCorrectionLevel]="'M'" [elementType]="'canvas'"></qrcode>@if(enlace.expiracion){<small>Válido hasta {{enlace.expiracion|date:'dd/MM/y HH:mm'}}</small>}<div class="quote-link-field"><input [value]="enlace.url" readonly aria-label="Enlace de la cotización"><button type="button" class="secondary" (click)="copiarEnlaceCotizacion()"><i class="bx" [class.bx-copy]="!enlaceCopiado()" [class.bx-check]="enlaceCopiado()"></i> {{enlaceCopiado()?'Copiado':'Copiar enlace'}}</button></div><div class="actions">@if(enlace.tipo==='cotizacion'){<button class="secondary" type="button" (click)="descargarQrPdf()"><i class="bx bxs-file-pdf"></i> PDF con QR</button><button class="primary" type="button" (click)="compartirCotizacion()"><i class="bx bx-share-alt"></i> Enviar cotización</button>}@else{<button class="primary" type="button" (click)="descargarQr()"><i class="bx bx-download"></i> Descargar QR</button>}</div></section></div>}
+@if (cargando()) { <div class="loading"><div></div><div></div><div></div></div> }
+<ng-container *ngIf="pedido() as p">
+<header class="detail-head" [class.planning-head]="p.estado==='en_preparacion'" [class.management-head]="p.estado==='en_gestion_con_agente'" [class.confirmed-head]="p.estado==='confirmado'"><div><div class="title-line"><h1>{{p.nota_destino||'Pedido sin descripción'}}</h1><span class="status" [attr.data-status]="p.estado">{{estadoTexto(p.estado)}}</span></div><p>Pedido {{p.numero_pedido}} · {{p.fecha_creacion|date:'dd MMM y'}}</p></div><div class="head-actions">@if(activo()){<button class="danger-quiet" (click)="cancelar()">Cancelar pedido</button>}@if(p.estado==='en_preparacion'){<button class="primary" (click)="abrirPanel('gestion')"><i class="bx bx-transfer-alt" aria-hidden="true"></i> Pasar a gestión</button>}</div></header>
+<div [class.planning-toast-stack]="p.estado==='en_preparacion'||p.estado==='en_gestion_con_agente'||p.estado==='confirmado'">@if(error()){<div class="notice error" [class.planning-toast]="p.estado==='en_preparacion'||p.estado==='en_gestion_con_agente'||p.estado==='confirmado'" role="alert"><i class="bx bx-error-circle"></i><span>{{error()}}</span>@if(p.estado==='en_preparacion'||p.estado==='en_gestion_con_agente'||p.estado==='confirmado'){<button type="button" aria-label="Cerrar mensaje de error" (click)="error.set('')"><i class="bx bx-x"></i></button>}</div>} @if(exito()){<div class="notice success" [class.planning-toast]="p.estado==='en_preparacion'||p.estado==='en_gestion_con_agente'||p.estado==='confirmado'" role="status"><i class="bx bx-check-circle"></i><span>{{exito()}}</span>@if(p.estado==='en_preparacion'||p.estado==='en_gestion_con_agente'||p.estado==='confirmado'){<button type="button" aria-label="Cerrar mensaje de éxito" (click)="exito.set('')"><i class="bx bx-x"></i></button>}</div>}</div>
+@if(esPlanificacion(p.estado)){
+<section class="planning-summary" aria-label="Resumen del pedido">
+  <article class="agent"><span class="summary-icon"><i class="bx bx-user" aria-hidden="true"></i></span><div><small>Agente de compra</small><strong>{{nombreAgente(p.agente_compra_id)}}</strong><p>Responsable de la gestión</p></div></article>
+  <article class="lines"><span class="summary-icon"><i class="bx bx-package" aria-hidden="true"></i></span><div><small>Líneas activas</small><strong>{{activas(detalle()?.lineas).length}}</strong><p>Productos en preparación</p></div></article>
+  <article class="decisions"><span class="summary-icon"><i class="bx bx-search-alt" aria-hidden="true"></i></span><div><small>Productos por revisar</small><strong>{{porRevisar()}}</strong><p>Requieren atención antes de cerrar el pedido</p></div></article>
+</section>
+} @else if(p.estado==='en_gestion_con_agente') {
+<section class="planning-summary management-summary" aria-label="Resumen del pedido en gestión">
+  <article class="agent"><span class="summary-icon"><i class="bx bx-user" aria-hidden="true"></i></span><div><small>Agente de compra</small><strong>{{nombreAgente(p.agente_compra_id)}}</strong><p>Responsable de las cotizaciones</p></div></article>
+  <article class="lines"><span class="summary-icon"><i class="bx bx-package" aria-hidden="true"></i></span><div><small>Líneas activas</small><strong>{{activas(detalle()?.lineas).length}}</strong><p>Productos en negociación</p></div></article>
+  <article class="decisions"><span class="summary-icon"><i class="bx bx-message-square-check" aria-hidden="true"></i></span><div><small>Decisiones pendientes</small><strong>{{detalle()?.total_rondas_pendientes||0}}</strong><p>Respuestas por resolver</p></div></article>
+</section>
+} @else if(p.estado==='confirmado') {
+<section class="planning-summary confirmed-summary" aria-label="Resumen del pedido confirmado">
+  <article class="agent"><span class="summary-icon"><i class="bx bx-user" aria-hidden="true"></i></span><div><small>Agente de compra</small><strong>{{nombreAgente(p.agente_compra_id)}}</strong><p>Responsable del pedido</p></div></article>
+  <article class="lines arrival-card"><span class="summary-icon"><i class="bx bx-time-five" aria-hidden="true"></i></span><div>@if(diasParaLlegada()===null){<small>Tiempo estimado</small><strong>Sin fecha</strong><p>La llegada todavía no fue informada</p>}@else if($any(diasParaLlegada())<0){<small>Días de atraso</small><strong>{{0-$any(diasParaLlegada())}}</strong><p>Llegada estimada {{recepcion()?.contenedor?.fecha_estimada_llegada|date:'dd MMM y'}}</p>}@else if(diasParaLlegada()===0){<small>Llegada estimada</small><strong>Hoy</strong><p>{{recepcion()?.contenedor?.fecha_partida|date:'dd MMM'}} → {{recepcion()?.contenedor?.fecha_estimada_llegada|date:'dd MMM y'}}</p>}@else{<small>Días para llegar</small><strong>{{diasParaLlegada()}}</strong><p>{{recepcion()?.contenedor?.fecha_partida|date:'dd MMM'}} → {{recepcion()?.contenedor?.fecha_estimada_llegada|date:'dd MMM y'}}</p>}</div></article>
+  <article class="decisions tracking-card"><span class="summary-icon"><i class="bx bx-map" aria-hidden="true"></i></span><div><small>Seguimiento del contenedor</small><strong>{{recepcion()?.contenedor?.codigo_contenedor||'Sin código'}}</strong><p>{{recepcion()?.contenedor?.buque||'Consulta el recorrido en la naviera'}}</p></div><a [href]="urlRastreoContenedor" target="_blank" rel="noopener" title="Abrir rastreo oficial de MSC"><i class="bx bx-link-external"></i> Rastrear</a></article>
+</section>
+} @else {
+<section class="context-bar"><div><small>Agente de compra</small><strong>{{nombreAgente(p.agente_compra_id)}}</strong></div><div><small>Líneas activas</small><strong>{{activas(detalle()?.lineas).length}}</strong></div><div><small>Decisiones pendientes</small><strong>{{detalle()?.total_rondas_pendientes||0}}</strong></div></section>
+}
+@if(panel()==='editar' && lineaEditada();as linea){
+  <div class="planning-modal-backdrop" (click)="panel.set(null)"></div>
+  <section class="inline-editor planning-modal" role="dialog" aria-modal="true" aria-labelledby="edit-line-title">
+    <button class="planning-modal-close" type="button" aria-label="Cerrar formulario" (click)="panel.set(null)"><i class="bx bx-x"></i></button>
+    <div class="planning-editor-title"><span><i class="bx bx-edit-alt"></i></span><div><h3 id="edit-line-title">Editar producto</h3><p>Actualiza los datos del producto mientras el pedido continúa en planificación.</p></div></div>
+    <div class="form-grid">
+      <label><span>Producto o descripción *</span><input autofocus [(ngModel)]="edicionLinea.descripcion_nueva"></label>
+      <label><span>Cantidad</span><input type="number" min="0" step="0.001" [(ngModel)]="edicionLinea.cantidad"></label>
+      <label><span>Presentación o unidad</span><input maxlength="50" [(ngModel)]="edicionLinea.unidad_texto" placeholder="Ej. Caja, bolsa, paquete"></label>
+      <label><span>Proveedor registrado</span><select [(ngModel)]="edicionLinea.proveedor_id"><option [ngValue]="null">Sin vincular</option>@for(pr of proveedores();track pr.id_proveedor){<option [ngValue]="pr.id_proveedor">{{pr.codigo_tienda}} · {{pr.nombre||'Sin nombre'}}</option>}</select></label>
+      <label><span>Precio RMB</span><input type="number" min="0.0001" step="0.0001" [(ngModel)]="edicionLinea.precio_unitario_rmb" placeholder="Ej. 3.5000"><small>Obligatorio para marcar el producto como Listo.</small></label>
+      <label><span>Fotografía del producto (opcional)</span><input type="file" accept="image/*" (change)="seleccionarFoto($event,true)"></label>
+      @if(linea.foto_planificacion){<label class="remove-photo"><input type="checkbox" [(ngModel)]="edicionLinea.eliminar_foto_planificacion"><span>Eliminar la fotografía actual</span></label>}
+      <label class="form-wide"><span>Indicaciones de compra (opcional)</span><textarea rows="3" [(ngModel)]="edicionLinea.indicaciones_compra" placeholder="Ej. Si no hay este modelo, buscar uno similar; si no, no comprar."></textarea></label>
+    </div>
+    <div class="actions"><button class="quiet" (click)="panel.set(null)">Cancelar</button><button class="primary" [disabled]="procesando()" (click)="guardarEdicion()">Guardar cambios</button></div>
+  </section>
+}
+@if(lineaDetalle();as linea){
+  <div class="planning-modal-backdrop" (click)="lineaDetalle.set(null)"></div>
+  <section class="product-detail-modal" role="dialog" aria-modal="true" aria-labelledby="product-detail-title">
+    <button class="planning-modal-close" type="button" aria-label="Cerrar detalles" (click)="lineaDetalle.set(null)"><i class="bx bx-x"></i></button>
+    <header><span><i class="bx bx-show"></i></span><div><h3 id="product-detail-title">{{linea.descripcion}}</h3><p>Información complementaria del producto</p></div></header>
+    @if(linea.foto_planificacion){<figure><img [src]="linea.foto_planificacion" [alt]="'Fotografía de '+linea.descripcion"></figure>}
+    <dl><div><dt>Cantidad</dt><dd>{{linea.cantidad|number:'1.0-3'}} {{linea.unidad_texto||'unidades'}}</dd></div><div><dt>Proveedor</dt><dd>{{proveedorLinea(linea)}}</dd></div><div><dt>Precio RMB</dt><dd>{{linea.precio_unitario_rmb ? (linea.precio_unitario_rmb+' RMB'):'Pendiente'}}</dd></div><div><dt>Estado</dt><dd>{{estadoPlanificacionTexto(linea.estado_planificacion)}}</dd></div><div class="detail-wide"><dt>Indicaciones de compra</dt><dd>{{linea.indicaciones_compra||'Sin indicaciones'}}</dd></div></dl>
+    <footer><button type="button" class="quiet" (click)="lineaDetalle.set(null)">Cerrar</button></footer>
+  </section>
+}
+@if(respuestaConsultada();as item){
+  <div class="planning-modal-backdrop" (click)="respuestaConsultada.set(null)"></div>
+  <section class="product-detail-modal quote-response-modal" role="dialog" aria-modal="true" aria-labelledby="quote-response-title">
+    <button class="planning-modal-close" type="button" aria-label="Cerrar respuesta" (click)="respuestaConsultada.set(null)"><i class="bx bx-x"></i></button>
+    <header><span><i class="bx bx-message-square-detail"></i></span><div><h3 id="quote-response-title">Respuesta recibida</h3><p>{{item.descripcion_linea||('Línea #'+item.id_linea)}} · {{tipoTexto(item.tipo)}}</p></div></header>
+    @if(item.ultima_ronda?.foto_producto){<figure><img [src]="item.ultima_ronda?.foto_producto" [alt]="'Fotografía enviada de '+(item.descripcion_linea||'producto')"></figure>}
+    <dl>
+      <div><dt>Disponibilidad</dt><dd>{{disponibilidadTexto(item.ultima_ronda?.disponibilidad||'disponible')}}</dd></div>
+      <div><dt>Cantidad cotizada</dt><dd>{{cantidadCotizadaItem(item)|number:'1.0-3'}} unidades</dd></div>
+      @if(item.ultima_ronda?.disponibilidad==='disponible'){<div><dt>Precio unitario</dt><dd>{{item.ultima_ronda?.precio_unitario_rmb}} RMB</dd></div><div class="quote-total-detail"><dt>Total cotizado</dt><dd>{{totalCotizadoItem(item)|number:'1.2-4'}} RMB</dd></div>}
+      <div class="detail-wide"><dt>Comentario del agente</dt><dd>{{item.ultima_ronda?.comentario_agente||'Sin comentario'}}</dd></div>
+      @if(item.ultima_ronda?.proveedor_texto){<div class="detail-wide"><dt>Proveedor informado</dt><dd>{{item.ultima_ronda?.proveedor_texto}}</dd></div>}
+    </dl>
+    <footer><button type="button" class="quiet" (click)="respuestaConsultada.set(null)">Cerrar</button><button type="button" class="reject" (click)="rechazarRespuestaCotizacion(item)">{{item.ultima_ronda?.disponibilidad==='disponible'?'Rechazar':'Descartar'}}</button>@if(item.ultima_ronda?.disponibilidad==='disponible'){<button type="button" class="approve" (click)="aprobarRespuestaCotizacion(item)">Aprobar</button>}</footer>
+  </section>
+}
+<ng-container *ngIf="p.estado!=='confirmado'">
+<section [class.planning-products-card]="p.estado==='en_preparacion'" [class.management-products-card]="p.estado==='en_gestion_con_agente'">
+<div class="section-head"><h2>Productos del pedido</h2><div class="section-actions">@if(esPlanificacion(p.estado)){<div class="export-menu"><button type="button" class="quiet export-trigger" (click)="menuExportacion.set(!menuExportacion())" [attr.aria-expanded]="menuExportacion()"><i class="bx bx-export"></i> Exportar <i class="bx bx-chevron-down"></i></button>@if(menuExportacion()){<div class="export-options"><button type="button" (click)="exportarPdf()"><i class="bx bxs-file-pdf"></i><span><strong>Descargar PDF</strong><small>Lista de planificación</small></span></button><button type="button" (click)="exportarExcel()"><i class="bx bx-spreadsheet"></i><span><strong>Descargar Excel</strong><small>Archivo editable</small></span></button><button type="button" (click)="imprimirPlanificacion()"><i class="bx bx-printer"></i><span><strong>Imprimir</strong><small>Formato preparado para papel</small></span></button></div>}</div>}@if(activo()){<button class="secondary" (click)="abrirAgregarProducto()"><i class="bx bx-plus"></i> {{p.estado==='en_gestion_con_agente'?'Agregar nuevo producto':'Agregar producto'}}</button>}</div></div>
+@if(esPlanificacion(p.estado)){
+<div class="planning-tools">
+  <label class="planning-search"><i class="bx bx-search"></i><input type="search" [ngModel]="busquedaPlanificacion()" (ngModelChange)="cambiarBusqueda($event)" placeholder="Buscar producto, proveedor o indicación" aria-label="Buscar productos"></label>
+  <label class="planning-filter"><span>Estado</span><select [ngModel]="filtroEstadoPlanificacion()" (ngModelChange)="cambiarFiltroEstado($event)" aria-label="Filtrar productos por estado"><option value="todos">Todos los estados</option><option value="por_revisar">Por revisar</option><option value="listo">Listo</option></select><i class="bx bx-chevron-down"></i></label>
+</div>
+}
+@if(panel()==='linea'){
+  @if(p.estado==='en_preparacion'||p.estado==='en_gestion_con_agente'){<div class="planning-modal-backdrop" (click)="panel.set(null)"></div>}
+  <section class="inline-editor planning-modal" [class.inventory-picker-modal]="p.estado==='en_preparacion'&&modoAgregarProducto()==='existente'&&!productoInventarioSeleccionado()" role="dialog" aria-modal="true" aria-labelledby="new-line-title">
+    <button class="planning-modal-close" type="button" aria-label="Cerrar formulario" (click)="panel.set(null)"><i class="bx bx-x"></i></button>
+    <div class="planning-editor-title"><span><i class="bx bx-package"></i></span><div><h3 id="new-line-title">Agregar producto</h3><p>{{p.estado==='en_preparacion'?'Incorpora un producto al pedido en planificación.':'Incorpora un producto adicional durante la gestión.'}}</p></div></div>
+    @if(p.estado==='en_preparacion'){
+      <div class="product-origin-tabs" role="tablist" aria-label="Origen del producto">
+        <button type="button" role="tab" [class.active]="modoAgregarProducto()==='existente'" [attr.aria-selected]="modoAgregarProducto()==='existente'" (click)="cambiarModoAgregar('existente')"><i class="bx bx-package"></i><span><strong>Producto existente</strong><small>Buscar en el catálogo y consultar stock</small></span></button>
+        <button type="button" role="tab" [class.active]="modoAgregarProducto()==='nuevo'" [attr.aria-selected]="modoAgregarProducto()==='nuevo'" (click)="cambiarModoAgregar('nuevo')"><i class="bx bx-plus-circle"></i><span><strong>Producto nuevo</strong><small>Registrar una descripción flexible</small></span></button>
+      </div>
+    }
+    @if(p.estado==='en_preparacion'&&modoAgregarProducto()==='existente'&&!productoInventarioSeleccionado()){
+      <form class="inventory-picker-search" (ngSubmit)="buscarProductoInventario(busquedaInventario())">
+        <label><i class="bx bx-search"></i><input name="inventory_search" type="search" [ngModel]="busquedaInventario()" (ngModelChange)="busquedaInventario.set($event)" placeholder="Buscar producto, categoría o código" aria-label="Buscar producto existente"></label>
+        <button type="submit" class="quiet">Buscar</button>
+      </form>
+      <div class="inventory-picker-table-wrap">
+        <table class="inventory-picker-table">
+          <thead><tr><th>Foto</th><th>Producto</th><th>Proveedor</th><th>Presentación</th><th>Existencia</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @if(cargandoInventario()){
+              <tr><td colspan="6"><div class="inventory-picker-empty"><i class="bx bx-loader-alt bx-spin"></i><span>Cargando productos…</span></div></td></tr>
+            }@else{
+              @for(producto of productosInventario();track producto.producto_id){
+                <tr>
+                  <td><div class="inventory-product-photo">@if(catalogoProducto(producto.producto_id)?.foto_principal_url;as foto){<img [src]="foto" [alt]="producto.nombre">}@else{<i class="bx bx-image-alt" aria-hidden="true"></i>}</div></td>
+                  <td><div class="inventory-picker-product"><strong>{{producto.nombre}}</strong><span>{{producto.categoria}}</span></div></td>
+                  <td>@if(producto.proveedor_referencia_nombre){<span class="inventory-supplier">{{producto.proveedor_referencia_nombre}}</span>}@else{<span class="inventory-muted">Sin proveedor asociado</span>}</td>
+                  <td>{{producto.unidad_base}}</td>
+                  <td>@if(producto.apertura_confirmada){<strong>{{producto.saldo_base|number:'1.0-3'}} {{producto.unidad_base}}</strong>@if(producto.en_minimo){<span class="inventory-low-stock">Stock mínimo</span>}}@else{<span class="inventory-muted">Sin apertura</span>}</td>
+                  <td class="inventory-picker-action"><button type="button" class="detail-action" title="Ver ficha del catálogo" (click)="verDetalleProductoInventario(producto)"><i class="bx bx-show"></i><span>Ver detalle</span></button><button type="button" (click)="seleccionarProductoInventario(producto)">Seleccionar</button></td>
+                </tr>
+              }@empty{
+                <tr><td colspan="6"><div class="inventory-picker-empty"><i class="bx bx-package"></i><strong>No hay productos para mostrar</strong><span>Prueba con otro nombre, categoría o código.</span></div></td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if(!cargandoInventario()&&totalPaginasInventario()>1){<nav class="inventory-picker-pagination"><span>Mostrando {{(paginaInventario()-1)*tamanoPaginaInventario+1}}–{{hastaProductoInventario()}} de {{totalInventario()}} productos</span><div><button type="button" (click)="irPaginaInventario(paginaInventario()-1)" [disabled]="paginaInventario()===1"><i class="bx bx-chevron-left"></i> Anterior</button><span>Página {{paginaInventario()}} de {{totalPaginasInventario()}}</span><button type="button" (click)="irPaginaInventario(paginaInventario()+1)" [disabled]="paginaInventario()===totalPaginasInventario()">Siguiente <i class="bx bx-chevron-right"></i></button></div></nav>}
+    }@else{
+    @if(productoInventarioSeleccionado();as seleccionado){
+      <section class="selected-catalog-product" aria-label="Producto seleccionado">
+        <div class="selected-product-photo">@if(catalogoProducto(seleccionado.producto_id)?.foto_principal_url;as foto){<img [src]="foto" [alt]="seleccionado.nombre">}@else{<i class="bx bx-image-alt"></i>}</div>
+        <div><small>Producto seleccionado del catálogo</small><strong>{{seleccionado.nombre}}</strong><span>{{seleccionado.categoria}} · {{seleccionado.apertura_confirmada?((seleccionado.saldo_base|number:'1.0-3')+' '+seleccionado.unidad_base+' disponibles'):'Inventario sin apertura'}}</span><span>Proveedor: {{seleccionado.proveedor_referencia_nombre||'Sin proveedor asociado'}}</span></div>
+        <div class="selected-product-actions"><button type="button" class="quiet" (click)="verDetalleProductoInventario(seleccionado)"><i class="bx bx-show"></i> Ver detalle</button><button type="button" class="quiet" (click)="cambiarProductoSeleccionado()"><i class="bx bx-transfer"></i> Cambiar</button></div>
+      </section>
+    }
+    <div class="form-grid">
+      <label><span>Producto o descripción *</span><input autofocus [(ngModel)]="nuevaLinea.descripcion_nueva" placeholder="Ej. Vasos descartables 500 ml"><small>@if(productoInventarioSeleccionado()){Puedes precisar el modelo o variante; la línea seguirá vinculada al producto seleccionado.}</small></label>
+      <label><span>Cantidad</span><input type="number" min="0" step="0.001" [(ngModel)]="nuevaLinea.cantidad"></label>
+      <label><span>Presentación o unidad</span><input maxlength="50" [(ngModel)]="nuevaLinea.unidad_texto" placeholder="Ej. Caja, bolsa, paquete"></label>
+      <label><span>Proveedor registrado</span><select [ngModel]="nuevaLinea.proveedor_id" (ngModelChange)="cambiarProveedorNuevaLinea($event)"><option [ngValue]="null">Sin vincular</option>@for(pr of proveedores();track pr.id_proveedor){<option [ngValue]="pr.id_proveedor">{{pr.codigo_tienda}} · {{pr.nombre||'Sin nombre'}}</option>}</select><small>@if(productoInventarioSeleccionado()?.proveedor_referencia_nombre){Se completó con el proveedor asociado; puedes cambiarlo.}</small></label>
+      @if(p.estado==='en_preparacion'){<label><span>Precio RMB</span><input type="number" min="0.0001" step="0.0001" [(ngModel)]="nuevaLinea.precio_unitario_rmb" placeholder="Ej. 3.5000"><small>Puedes completarlo después, antes de marcar el producto como Listo.</small></label>}
+      <label><span>Fotografía para la compra (opcional)</span><input type="file" accept="image/*" (change)="seleccionarFoto($event)"><small>Es independiente de la fotografía del catálogo y no se completa automáticamente.</small></label>
+      <label class="form-wide"><span>Indicaciones de compra (opcional)</span><textarea rows="3" [(ngModel)]="nuevaLinea.indicaciones_compra" placeholder="Ej. Si no hay este modelo, buscar uno similar; si no, no comprar."></textarea></label>
+    </div>
+    <div class="actions"><button class="quiet" (click)="panel.set(null)">Cancelar</button><button class="primary" [disabled]="procesando()" (click)="agregarLinea()">Agregar producto</button></div>
+    }
+  </section>
+}
+@if(productoInventarioConsultado();as inventarioDetalle){
+  <div class="catalog-product-detail-backdrop" (click)="cerrarDetalleProducto()"></div>
+  <aside class="catalog-product-detail" role="dialog" aria-modal="true" aria-labelledby="catalog-product-detail-title">
+    <button type="button" class="planning-modal-close" aria-label="Cerrar detalle" (click)="cerrarDetalleProducto()"><i class="bx bx-x"></i></button>
+    @if(productoCatalogoConsultado();as catalogoDetalle){
+      <div class="catalog-detail-hero">
+        <div class="catalog-detail-photo">@if(catalogoDetalle.foto_principal_url){<img [src]="catalogoDetalle.foto_principal_url" [alt]="catalogoDetalle.nombre">}@else{<i class="bx bx-image-alt"></i><span>Sin fotografía</span>}</div>
+        <div><small>Ficha del catálogo</small><h4 id="catalog-product-detail-title">{{catalogoDetalle.nombre}}</h4><p>{{catalogoDetalle.descripcion||'Sin descripción registrada.'}}</p><span>{{catalogoDetalle.categoria_nombre}}</span></div>
+      </div>
+      <dl class="catalog-detail-data">
+        <div><dt>Existencia actual</dt><dd>{{inventarioDetalle.apertura_confirmada?((inventarioDetalle.saldo_base|number:'1.0-3')+' '+inventarioDetalle.unidad_base):'Inventario sin apertura'}}</dd></div>
+        <div><dt>Stock mínimo</dt><dd>{{inventarioDetalle.stock_minimo_base===null?'No definido':((inventarioDetalle.stock_minimo_base|number:'1.0-3')+' '+inventarioDetalle.unidad_base)}}</dd></div>
+        <div class="detail-wide"><dt>Proveedor</dt><dd>{{inventarioDetalle.proveedor_referencia_nombre||'Sin proveedor asociado'}}</dd></div>
+        <div class="detail-wide"><dt>Presentaciones</dt><dd>@for(presentacion of (catalogoDetalle.presentaciones||[]);track presentacion.id_presentacion){<span>{{presentacion.nombre}}@if(presentacion.codigo_vigente){ · {{presentacion.codigo_vigente.valor}}}</span>}@empty{Sin presentaciones registradas}</dd></div>
+        <div class="detail-wide"><dt>Ubicación</dt><dd>{{ubicacionesProducto(inventarioDetalle)}}</dd></div>
+        @if(catalogoDetalle.etiquetas.length){<div class="detail-wide"><dt>Etiquetas</dt><dd>{{catalogoDetalle.etiquetas.join(' · ')}}</dd></div>}
+      </dl>
+      @if(catalogoDetalle.fotos_galeria?.length){<div class="catalog-detail-gallery">@for(foto of catalogoDetalle.fotos_galeria;track foto){<img [src]="foto" [alt]="'Vista adicional de '+catalogoDetalle.nombre">}</div>}
+      <footer><button type="button" class="quiet" (click)="cerrarDetalleProducto()">Cerrar</button><button type="button" class="primary" (click)="seleccionarProductoInventario(inventarioDetalle)"><i class="bx bx-check"></i> Seleccionar este producto</button></footer>
+    }@else if(cargandoDetalleProducto()){
+      <div class="catalog-detail-loading"><i class="bx bx-loader-alt bx-spin"></i><span>Cargando ficha del producto…</span></div>
+    }
+  </aside>
+}
+@if(panel()==='gestion'){<div class="planning-modal-backdrop" (click)="panel.set(null)"></div><section class="inline-editor management planning-modal management-modal" role="dialog" aria-modal="true" aria-labelledby="management-title"><button class="planning-modal-close" type="button" aria-label="Cerrar revisión" (click)="panel.set(null)"><i class="bx bx-x"></i></button><div class="planning-editor-title"><span><i class="bx bx-check-shield"></i></span><div><h3 id="management-title">Revisar antes de pasar a gestión</h3><p>Confirma los productos, precios y proveedores registrados durante la planificación.</p></div></div><div class="management-review-summary" [class.has-pending]="lineasNoPreparadasGestion().length"><i class="bx" [class.bx-check-circle]="!lineasNoPreparadasGestion().length" [class.bx-error-circle]="lineasNoPreparadasGestion().length"></i><div>@if(lineasNoPreparadasGestion().length){<strong>Hay {{lineasNoPreparadasGestion().length}} producto(s) pendiente(s)</strong><span>Completa el precio RMB y cambia su estado a Listo desde la tabla de planificación.</span>}@else{<strong>El pedido está preparado</strong><span>Todos los productos tienen precio RMB y están en estado Listo.</span>}</div></div><div class="management-review-list"><div class="management-review-head"><span>Producto</span><span>Proveedor</span><span>Precio RMB</span><span>Estado</span></div>@for(l of activas(detalle()?.lineas);track l.id_linea){<div class="management-review-row" [class.pending]="l.estado_planificacion!=='listo'||!l.precio_unitario_rmb"><div><strong>{{l.descripcion}}</strong><small>{{l.cantidad|number:'1.0-3'}} unidades</small></div><span>{{proveedorLinea(l)}}</span><strong>{{l.precio_unitario_rmb ? (l.precio_unitario_rmb+' RMB'):'Pendiente'}}</strong><span class="review-status" [class.ready]="l.estado_planificacion==='listo'">{{estadoPlanificacionTexto(l.estado_planificacion)}}</span></div>}@empty{<div class="management-review-empty">El pedido no tiene productos activos.</div>}</div><div class="actions"><button class="quiet" type="button" (click)="panel.set(null)">Volver a planificación</button><button class="primary" type="button" [disabled]="procesando()||lineasNoPreparadasGestion().length>0" (click)="pasarGestion()">Confirmar y pasar a gestión</button></div></section>}
+@if(p.estado==='en_preparacion'){
+<section class="line-groups planning-unified-table">
+  <div class="line-group">
+    <div class="planning-table-head"><span>Producto</span><span>Cantidad</span><span>Precio RMB</span><span>Estado</span><span>Acciones</span></div>
+    @for(l of lineasPlanificacionPagina();track l.id_linea;let ultima=$last){
+      <article class="line" [attr.data-state]="l.estado_planificacion" [class.menu-open]="menuEstadoLinea()===l.id_linea" [class.open-state-up]="ultima">
+        <div class="line-main"><strong>{{l.descripcion}}</strong></div>
+        <div class="quantity-cell">{{l.cantidad|number:'1.0-3'}}</div>
+        <div class="reference-price"><strong>{{l.precio_unitario_rmb ? (l.precio_unitario_rmb+' RMB'):'Pendiente'}}</strong></div>
+        <div class="planning-state-control">
+          <button type="button" class="state-trigger" [attr.data-state]="l.estado_planificacion" (click)="alternarMenuEstado(l.id_linea)" [attr.aria-expanded]="menuEstadoLinea()===l.id_linea"><span>{{estadoPlanificacionTexto(l.estado_planificacion)}}</span><i class="bx bx-chevron-down"></i></button>
+          @if(menuEstadoLinea()===l.id_linea){<div class="state-options" role="menu"><button type="button" (click)="cambiarEstadoPlanificacion(l,'por_revisar')">Por revisar</button><button type="button" (click)="cambiarEstadoPlanificacion(l,'listo')">Listo</button></div>}
+        </div>
+        <div class="line-actions planning-actions"><button type="button" title="Ver detalles" aria-label="Ver detalles del producto" (click)="verDetalles(l)"><i class="bx bx-show"></i></button><button type="button" title="Editar producto" aria-label="Editar producto" (click)="abrirEdicion(l)"><i class="bx bx-edit-alt"></i></button><button type="button" class="red" title="Eliminar producto" aria-label="Eliminar producto" (click)="eliminar(l)"><i class="bx bx-trash"></i></button></div>
+      </article>
+    }@empty{<div class="empty-small"><i class="bx bx-package"></i><strong>Todavía no agregaste productos</strong><span>Usa “Agregar producto” para comenzar a preparar el pedido.</span></div>}
+    @if(totalPaginasPlanificacion()>1){<nav class="detail-pagination" aria-label="Paginación de productos"><span>Mostrando {{(paginaPlanificacion()-1)*tamanoPaginaPlanificacion+1}}–{{hastaLineaPlanificacion()}} de {{lineasPlanificacion().length}} productos</span><div><button type="button" (click)="irPaginaPlanificacion(paginaPlanificacion()-1)" [disabled]="paginaPlanificacion()===1"><i class="bx bx-chevron-left"></i> Anterior</button><span class="page-current">Página {{paginaPlanificacion()}} de {{totalPaginasPlanificacion()}}</span><button type="button" (click)="irPaginaPlanificacion(paginaPlanificacion()+1)" [disabled]="paginaPlanificacion()===totalPaginasPlanificacion()">Siguiente <i class="bx bx-chevron-right"></i></button></div></nav>}
+  </div>
+</section>
+<section class="planning-print-sheet" aria-hidden="true">
+  <header><h1>Lista de planificación - Borrador</h1><p>Pedido {{p.numero_pedido}} · {{p.nota_destino||'Sin descripción'}}</p></header>
+  <table><thead><tr><th>Foto</th><th>Producto</th><th>Cantidad</th><th>Precio RMB</th><th>Proveedor</th><th>Estado</th><th>Indicaciones de compra</th></tr></thead><tbody>@for(l of activas(detalle()?.lineas);track l.id_linea){<tr><td>@if(l.foto_planificacion){<img [src]="l.foto_planificacion" [alt]="l.descripcion">}@else{Sin foto}</td><td>{{l.descripcion}}</td><td>{{l.cantidad|number:'1.0-3'}}</td><td>{{l.precio_unitario_rmb||'Pendiente'}}</td><td>{{proveedorLinea(l)}}</td><td>{{estadoPlanificacionTexto(l.estado_planificacion)}}</td><td>{{l.indicaciones_compra||'Sin indicaciones'}}</td></tr>}</tbody></table>
+</section>
+}
+</section>
+@if(!esPlanificacion(p.estado)){
+<section class="line-groups management-products-card">
+  <div class="section-head compact"><h2>Pedido vigente</h2></div>
+  @if(p.estado==='en_gestion_con_agente'){
+    <div class="line-group management-data-table original">
+      <div class="management-group-title"><span>Armado original</span></div>
+      <div class="management-table-head"><span>Producto</span><span>Cantidad</span><span>Proveedor</span><span>Precio RMB</span></div>
+      @for(l of armadoGestionPagina();track l.id_linea){<article class="management-table-row"><div class="management-product"><strong>{{l.descripcion}}</strong></div><span class="management-value">{{l.cantidad|number:'1.0-3'}}</span><span class="management-value">{{proveedorLinea(l)}}</span><strong class="management-price">{{l.precio_unitario_rmb ? (l.precio_unitario_rmb+' RMB'):'Pendiente'}}</strong></article>}@empty{<div class="empty-small">No hay productos en el armado original.</div>}
+      @if(totalPaginasArmadoGestion()>1){<nav class="detail-pagination" aria-label="Paginación del armado original"><span>Mostrando {{(paginaArmadoGestion()-1)*tamanoPaginaGestion+1}}–{{hastaLineaArmadoGestion()}} de {{armadoGestion().length}} productos</span><div><button type="button" (click)="irPaginaArmadoGestion(paginaArmadoGestion()-1)" [disabled]="paginaArmadoGestion()===1"><i class="bx bx-chevron-left"></i> Anterior</button><span class="page-current">Página {{paginaArmadoGestion()}} de {{totalPaginasArmadoGestion()}}</span><button type="button" (click)="irPaginaArmadoGestion(paginaArmadoGestion()+1)" [disabled]="paginaArmadoGestion()===totalPaginasArmadoGestion()">Siguiente <i class="bx bx-chevron-right"></i></button></div></nav>}
+    </div>
+    <div class="line-group new management-data-table">
+      <div class="management-group-title added"><span>Productos agregados</span></div>
+      <div class="management-table-head"><span>Producto</span><span>Cantidad</span><span>Proveedor</span><span>Precio RMB</span><span>Estado</span></div>
+      @for(l of agregadasGestionPagina();track l.id_linea){<article class="management-table-row"><div class="management-product"><strong>{{l.descripcion}}</strong></div><span class="management-value">{{l.cantidad|number:'1.0-3'}}</span><span class="management-value">{{proveedorLinea(l)}}</span><strong class="management-price">{{l.precio_unitario_rmb ? (l.precio_unitario_rmb+' RMB'):'Pendiente'}}</strong><span class="management-badge" [attr.data-state]="l.estado_incorporacion">{{l.estado_incorporacion==='aprobada'?'Aprobado':l.estado_incorporacion==='rechazada'?'Rechazado':'En cotización'}}</span></article>}@empty{<div class="empty-small"><i class="bx bx-list-plus"></i><strong>No hay productos agregados</strong><span>Los productos nuevos aparecerán aquí al iniciar su cotización.</span></div>}
+      @if(totalPaginasAgregadasGestion()>1){<nav class="detail-pagination" aria-label="Paginación de productos agregados"><span>Mostrando {{(paginaAgregadasGestion()-1)*tamanoPaginaGestion+1}}–{{hastaLineaAgregadaGestion()}} de {{agregadasGestion().length}} productos</span><div><button type="button" (click)="irPaginaAgregadasGestion(paginaAgregadasGestion()-1)" [disabled]="paginaAgregadasGestion()===1"><i class="bx bx-chevron-left"></i> Anterior</button><span class="page-current">Página {{paginaAgregadasGestion()}} de {{totalPaginasAgregadasGestion()}}</span><button type="button" (click)="irPaginaAgregadasGestion(paginaAgregadasGestion()+1)" [disabled]="paginaAgregadasGestion()===totalPaginasAgregadasGestion()">Siguiente <i class="bx bx-chevron-right"></i></button></div></nav>}
+    </div>
+  }@else{
+    <div class="line-group">
+      <div class="confirmed-group-title"><span>Armado original</span><small>Productos incluidos en el pedido confirmado</small></div>
+      <div class="confirmed-table-head"><span>Producto</span><span>Precio acordado</span><span>Condición</span></div>
+      @for(l of armadoConfirmadoPagina();track l.id_linea){<article class="line"><div class="line-main"><strong>{{l.descripcion}}</strong><span>{{l.cantidad|number:'1.0-3'}} unidades@if(l.proveedor_id){ · Proveedor: {{nombreProveedor(l.proveedor_id)}}}</span></div><div class="price"><small>Precio acordado</small><strong>{{l.precio_unitario_rmb ? (l.precio_unitario_rmb+' RMB'):'Pendiente'}}</strong></div><span class="status">Solo lectura</span></article>}@empty{<div class="empty-small"><i class="bx bx-package"></i><strong>Todavía no hay productos</strong></div>}
+      @if(totalPaginasArmadoConfirmado()>1){<nav class="detail-pagination"><span>Mostrando {{(paginaArmadoConfirmado()-1)*tamanoPaginaConfirmado+1}}–{{hastaLineaArmadoConfirmado()}} de {{armadoConfirmado().length}} productos</span><div><button type="button" (click)="irPaginaArmadoConfirmado(paginaArmadoConfirmado()-1)" [disabled]="paginaArmadoConfirmado()===1">Anterior</button><button type="button" (click)="irPaginaArmadoConfirmado(paginaArmadoConfirmado()+1)" [disabled]="paginaArmadoConfirmado()===totalPaginasArmadoConfirmado()">Siguiente</button></div></nav>}
+    </div>
+    <div class="line-group new">
+      <div class="confirmed-group-title added"><span>Agregado después</span><small>Productos incorporados después del armado original</small></div>
+      <div class="confirmed-table-head"><span>Producto</span><span>Precio acordado</span><span>Estado</span></div>
+      @for(l of agregadasConfirmadasPagina();track l.id_linea){<article class="line"><div class="line-main"><strong>{{l.descripcion}}</strong><span>{{l.cantidad|number:'1.0-3'}} unidades</span></div><div class="price"><small>Precio acordado</small><strong>{{l.precio_unitario_rmb ? l.precio_unitario_rmb+' RMB':'Pendiente'}}</strong></div><span class="status">Aprobado</span></article>}@empty{<div class="empty-small">No se agregaron productos posteriores.</div>}
+      @if(totalPaginasAgregadasConfirmado()>1){<nav class="detail-pagination"><span>Mostrando {{(paginaAgregadasConfirmado()-1)*tamanoPaginaConfirmado+1}}–{{hastaLineaAgregadaConfirmado()}} de {{agregadasConfirmadas().length}} productos</span><div><button type="button" (click)="irPaginaAgregadasConfirmado(paginaAgregadasConfirmado()-1)" [disabled]="paginaAgregadasConfirmado()===1">Anterior</button><button type="button" (click)="irPaginaAgregadasConfirmado(paginaAgregadasConfirmado()+1)" [disabled]="paginaAgregadasConfirmado()===totalPaginasAgregadasConfirmado()">Siguiente</button></div></nav>}
+    </div>
+  }
+</section>
+}
+</ng-container>
+
+@if(detallesExcel().length){
+<section class="excel-imported" [class.management-excel]="p.estado==='en_gestion_con_agente'" [class.confirmed-excel]="p.estado==='confirmado'">
+  <div class="section-head compact excel-results-head"><h2>Importado desde Excel</h2>@if(p.estado==='confirmado'){<button type="button" class="formal-list-button" (click)="mostrarListaFormal.set(true)"><i class="bx bx-list-ul" aria-hidden="true"></i> Ver lista formal</button>}</div>
+  <div class="excel-results-toolbar">
+    <label><span>Estado</span><select [ngModel]="estadoExcel()" (ngModelChange)="cambiarEstadoExcel($event)"><option value="todos">Todos</option><option value="embarcada">En contenedor</option><option value="en_bodega">En bodega China</option><option value="no_entregada">No entregado</option></select><i class="bx bx-chevron-down" aria-hidden="true"></i></label>
+  </div>
+  <div class="excel-table-wrap"><table class="excel-table excel-results-table"><thead><tr><th>Producto</th><th>Estado</th><th>Cantidad</th><th>Proveedor</th><th class="result-action-heading">Acción</th></tr></thead><tbody>@for(l of paginaFilasExcel();track l.id_linea){<tr><td class="result-product"><span class="excel-code">{{l.codigo_item_excel||'Sin código'}}</span><strong>{{l.descripcion}}</strong>@if(l.requiere_revision){<small class="excel-warning">{{l.motivo_revision}}</small>}</td><td><span class="pill" [class.ok]="l.estado_cumplimiento==='embarcada'" [class.warn]="l.estado_cumplimiento==='en_bodega'" [class.danger]="l.estado_cumplimiento==='no_entregada'">{{estadoMercaderia(l.estado_cumplimiento)}}</span></td><td><strong>{{l.cantidad|number:'1.0-3'}} {{l.unidad_texto||'—'}}</strong></td><td>{{proveedorLinea(l)}}</td><td class="result-action"><button type="button" title="Ver detalles" [attr.aria-label]="'Ver detalles de '+(l.codigo_item_excel||l.descripcion)" (click)="detalleExcelSeleccionado.set(l)"><i class="bx bx-show" aria-hidden="true"></i></button></td></tr>}@empty{<tr><td colspan="5" class="excel-empty">No hay productos para este estado.</td></tr>}</tbody></table></div>
+  @if(totalPaginasExcel()>1){<nav class="excel-pagination"><span>Mostrando {{(paginaExcel()-1)*tamanoPaginaExcel+1}}–{{hastaFilaExcel()}} de {{filasExcelVisibles().length}} productos</span><div><button type="button" (click)="irPaginaExcel(paginaExcel()-1)" [disabled]="paginaExcel()===1"><i class="bx bx-chevron-left"></i> Anterior</button><span class="page-current">Página {{paginaExcel()}} de {{totalPaginasExcel()}}</span><button type="button" (click)="irPaginaExcel(paginaExcel()+1)" [disabled]="paginaExcel()===totalPaginasExcel()">Siguiente <i class="bx bx-chevron-right"></i></button></div></nav>}
+</section>
+}
+
+@if(detalleExcelSeleccionado();as lineaExcel){
+  <div class="excel-modal-backdrop" (click)="detalleExcelSeleccionado.set(null)"></div>
+  <section class="excel-readonly-modal" role="dialog" aria-modal="true" aria-labelledby="excel-detail-title">
+    <header><div class="excel-modal-icon"><i class="bx bx-spreadsheet" aria-hidden="true"></i></div><div><span>{{lineaExcel.codigo_item_excel||'Sin código'}}</span><h2 id="excel-detail-title">{{lineaExcel.descripcion}}</h2><p>Detalle importado desde el archivo de cierre.</p></div><button type="button" aria-label="Cerrar detalles" (click)="detalleExcelSeleccionado.set(null)"><i class="bx bx-x"></i></button></header>
+    <div class="excel-detail-scroll">
+      <div class="excel-detail-status"><span class="pill" [class.ok]="lineaExcel.estado_cumplimiento==='embarcada'" [class.warn]="lineaExcel.estado_cumplimiento==='en_bodega'" [class.danger]="lineaExcel.estado_cumplimiento==='no_entregada'">{{estadoMercaderia(lineaExcel.estado_cumplimiento)}}</span><small>Solo lectura</small></div>
+      <dl class="excel-detail-grid"><div><dt>Cantidad</dt><dd>{{lineaExcel.cantidad|number:'1.0-3'}} {{lineaExcel.unidad_texto||'—'}}</dd></div><div><dt>Proveedor</dt><dd>{{proveedorLinea(lineaExcel)}}</dd></div><div><dt>Cartones</dt><dd>{{lineaExcel.cartones||'No indicado'}}</dd></div><div><dt>Volumen</dt><dd>{{lineaExcel.cbm_total ? lineaExcel.cbm_total+' CBM':'No indicado'}}</dd></div><div><dt>Precio RMB</dt><dd>{{lineaExcel.precio_unitario_rmb ? lineaExcel.precio_unitario_rmb+' RMB':'No indicado'}}</dd></div><div><dt>Precio FOB</dt><dd>{{lineaExcel.precio_fob_usd ? '$ '+lineaExcel.precio_fob_usd+' FOB':'No indicado'}}</dd></div></dl>
+      <section class="excel-source-detail"><h3>Fuentes del dato</h3>@for(origen of lineaExcel.origenes_excel;track origen.pestana_origen+'-'+origen.numero_fila_origen){<div><span>{{nombreFuenteExcel(origen.tipo_fuente)}}</span><small>{{origen.pestana_origen}} · fila {{origen.numero_fila_origen}}</small></div>}@empty{<p>Origen Excel no registrado.</p>}</section>
+    </div>
+    <footer><button type="button" (click)="detalleExcelSeleccionado.set(null)">Cerrar</button></footer>
+  </section>
+}
+
+@if(mostrarListaFormal()){
+  <div class="excel-modal-backdrop" (click)="mostrarListaFormal.set(false)"></div>
+  <section class="formal-list-modal" role="dialog" aria-modal="true" aria-labelledby="formal-list-title">
+    <header><div class="excel-modal-icon"><i class="bx bx-list-check" aria-hidden="true"></i></div><div><span>Documento de referencia</span><h2 id="formal-list-title">Lista formal del pedido</h2><p>{{listaFormal().length}} productos solicitados o aprobados.</p></div><button type="button" aria-label="Cerrar lista formal" (click)="mostrarListaFormal.set(false)"><i class="bx bx-x"></i></button></header>
+    <div class="formal-list-scroll"><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Proveedor</th><th>Precio acordado</th><th>Origen</th></tr></thead><tbody>@for(linea of listaFormal();track linea.id_linea){<tr><td><strong>{{linea.codigo_item_excel||'Sin código'}}</strong><span>{{linea.descripcion}}</span></td><td>{{linea.cantidad|number:'1.0-3'}} {{linea.unidad_texto||'unidades'}}</td><td>{{proveedorLinea(linea)}}</td><td>{{linea.precio_unitario_rmb ? linea.precio_unitario_rmb+' RMB':'No indicado'}}</td><td>{{linea.agregada_post_gestion?'Cotización aprobada':'Pedido original'}}</td></tr>}@empty{<tr><td colspan="5">La lista formal no contiene productos.</td></tr>}</tbody></table></div>
+    <footer><button type="button" (click)="mostrarListaFormal.set(false)">Cerrar</button></footer>
+  </section>
+}
+
+@if(p.estado==='en_gestion_con_agente'){
+<section class="quote-workspace">
+  <div class="section-head quotes">
+    <h2>Cotizaciones</h2>
+    <div class="quote-actions"><button class="quiet" (click)="exportarResumenVigente()"><i class="bx bx-export"></i> Exportar</button><button class="quiet manual-quote-action" (click)="abrirRegistroManual()"><i class="bx bx-edit-alt"></i> Registrar cotización manual</button><button class="primary" (click)="crearSolicitud()"><i class="bx bx-plus"></i> Nueva cotización</button></div>
+  </div>
+
+  <div class="quote-overview">
+    <button type="button" (click)="cambiarVistaCotizaciones('activas')" [class.active]="vistaCotizaciones()==='activas'"><span>Activas</span><b>{{cotizacionesActivas().length}}</b></button>
+    <button type="button" (click)="cambiarVistaCotizaciones('historial')" [class.active]="vistaCotizaciones()==='historial'"><span>Historial</span><b>{{cotizacionesHistorial().length}}</b></button>
+    <div><span>Esperando respuesta</span><b>{{cotizacionesEsperando()}}</b></div>
+    <div><span>Por decidir</span><b>{{cotizacionesPorDecidir()}}</b></div>
+  </div>
+
+  <div class="quote-table-toolbar">
+    <strong>{{vistaCotizaciones()==='activas'?'Cotizaciones activas':'Historial de cotizaciones'}}</strong>
+    @if(vistaCotizaciones()==='activas'){
+      <label><span>Estado</span><select [ngModel]="filtroCotizaciones()" (ngModelChange)="cambiarFiltroCotizaciones($event)"><option value="todas">Todos</option><option value="borrador">Borrador</option><option value="esperando">Esperando respuesta</option><option value="por_decidir">Por decidir</option><option value="resuelta">Resuelta</option></select><i class="bx bx-chevron-down"></i></label>
+    }@else{<span class="history-label"><i class="bx bx-archive"></i> Solo lectura</span>}
+  </div>
+
+  @if(panel()==='cotizacionManual'){
+    <div class="planning-modal-backdrop" (click)="panel.set(null)"></div>
+    <section class="inline-editor planning-modal approval-modal manual-quote-modal" role="dialog" aria-modal="true" aria-labelledby="manual-quote-title">
+      <button class="planning-modal-close" type="button" aria-label="Cerrar formulario" (click)="panel.set(null)"><i class="bx bx-x"></i></button>
+      <div class="planning-editor-title"><span><i class="bx bx-edit-alt"></i></span><div><h3 id="manual-quote-title">Registrar cotización manual</h3><p>Registra un acuerdo ya confirmado. No se enviará ningún enlace al agente.</p></div></div>
+      <div class="manual-quote-kind" role="group" aria-label="Tipo de registro">
+        <button type="button" [class.active]="registroManual.tipo==='aumento_cantidad'" (click)="cambiarTipoRegistroManual('aumento_cantidad')" [disabled]="!lineasParaAumentoManual().length"><i class="bx bx-plus-circle"></i><span><strong>Agregar cantidad al mismo precio</strong><small>Suma cantidad conservando el precio, unidad y proveedor.</small></span></button>
+        <button type="button" [class.active]="registroManual.tipo==='nuevo_producto'" (click)="cambiarTipoRegistroManual('nuevo_producto')"><i class="bx bx-package"></i><span><strong>Registrar compra separada</strong><small>Permite otro precio o condiciones, aunque sea el mismo producto.</small></span></button>
+      </div>
+      <div class="approval-form manual-quote-form">
+        @if(registroManual.tipo==='aumento_cantidad'){
+          <label class="wide"><span>Producto existente *</span><select autofocus [ngModel]="registroManual.id_linea" (ngModelChange)="seleccionarLineaRegistroManual($event)"><option [ngValue]="null">Seleccionar producto</option>@for(linea of lineasParaAumentoManual();track linea.id_linea){<option [ngValue]="linea.id_linea">{{linea.descripcion}} · {{linea.cantidad|number:'1.0-3'}} {{linea.unidad_texto||'unidades'}}</option>}</select></label>
+          <div class="manual-quote-note wide"><i class="bx bx-info-circle"></i><span>Este aumento conserva el precio actual. Si la nueva compra tiene otro precio, utiliza <strong>Registrar compra separada</strong> para conservar ambos costos.</span></div>
+        }@else{
+          <label class="wide"><span>Origen del producto *</span><select autofocus [ngModel]="registroManual.origen_producto" (ngModelChange)="cambiarOrigenRegistroManual($event)"><option value="existente" [disabled]="!lineasParaAumentoManual().length">Seleccionar producto existente del pedido</option><option value="nuevo">Registrar un producto nuevo</option></select></label>
+          @if(registroManual.origen_producto==='existente'){
+            <label class="wide"><span>Producto existente *</span><select [ngModel]="registroManual.id_linea" (ngModelChange)="seleccionarLineaRegistroManual($event)"><option [ngValue]="null">Seleccionar producto</option>@for(linea of lineasParaAumentoManual();track linea.id_linea){<option [ngValue]="linea.id_linea">{{linea.descripcion}} · {{linea.cantidad|number:'1.0-3'}} {{linea.unidad_texto||'unidades'}} · {{linea.precio_unitario_rmb|number:'1.2-4'}} RMB</option>}</select></label>
+            <div class="manual-quote-note wide"><i class="bx bx-info-circle"></i><span>Se conservará la identidad del producto, pero esta cantidad se registrará en una línea independiente con sus propias condiciones.</span></div>
+          }@else{
+            <label class="wide"><span>Producto o descripción *</span><input maxlength="500" [(ngModel)]="registroManual.descripcion_nueva" placeholder="Ej. Abridor metálico grande"></label>
+          }
+        }
+        <label><span>{{registroManual.tipo==='aumento_cantidad'?'Cantidad adicional':'Cantidad acordada'}} *</span><input type="number" min="0.001" step="0.001" [(ngModel)]="registroManual.cantidad"></label>
+        <label><span>Unidad *</span><input maxlength="50" [(ngModel)]="registroManual.unidad" [readonly]="registroManual.tipo==='aumento_cantidad'" placeholder="Ej. unidades, cajas"></label>
+        <label><span>{{registroManual.tipo==='aumento_cantidad'?'Precio unitario vigente':'Precio unitario acordado'}} *</span><div class="money-input"><span>RMB</span><input type="number" min="0.0001" step="0.0001" [(ngModel)]="registroManual.precio_unitario_rmb" [readonly]="registroManual.tipo==='aumento_cantidad'"></div></label>
+        @if(registroManual.tipo==='nuevo_producto'){
+          <label><span>Proveedor registrado</span><select [(ngModel)]="registroManual.proveedor_id"><option [ngValue]="null">Sin proveedor registrado</option>@for(pr of proveedores();track pr.id_proveedor){<option [ngValue]="pr.id_proveedor">{{pr.codigo_tienda}} · {{pr.nombre||'Sin nombre'}}</option>}</select></label>
+        }@else{
+          <label><span>Proveedor</span><input [value]="registroManual.proveedor_texto||nombreProveedor(registroManual.proveedor_id)" readonly></label>
+        }
+        <label class="wide"><span>Observación <small>Opcional</small></span><textarea rows="3" maxlength="1000" [(ngModel)]="registroManual.observacion" placeholder="Condición o indicación acordada"></textarea></label>
+      </div>
+      <div class="approval-total"><span>{{registroManual.tipo==='aumento_cantidad'?'Importe adicional':'Importe de esta compra'}}</span><strong>{{totalRegistroManual()|number:'1.2-4'}} RMB</strong><small>{{registroManual.cantidad||0}} {{registroManual.unidad||'unidades'}} × {{registroManual.precio_unitario_rmb||0}} RMB</small></div>
+      <div class="actions"><button class="quiet" type="button" (click)="panel.set(null)">Cancelar</button><button class="primary" type="button" [disabled]="procesando()" (click)="guardarRegistroManual()">Registrar y aprobar</button></div>
+    </section>
+  }
+
+  @if(panel()==='cotizacion'){
+    <div class="planning-modal-backdrop" (click)="cancelarCotizacion()"></div>
+    <section class="inline-editor quote-editor planning-modal quote-management-modal" role="dialog" aria-modal="true" aria-labelledby="quote-products-title">
+      <button class="planning-modal-close" type="button" aria-label="Cancelar cotización" (click)="cancelarCotizacion()"><i class="bx bx-x"></i></button>
+      <div class="planning-editor-title"><span><i class="bx bx-list-plus"></i></span><div><h3 id="quote-products-title">{{cotizacion.solicitud_id ? 'Añadir productos a cotización #'+cotizacion.solicitud_id : 'Preparar nueva cotización'}}</h3><p>Selecciona el producto y el tipo de consulta. La cotización se guardará cuando presiones Terminar.</p></div></div>
+      <div class="form-grid">
+        <label><span>Tipo *</span><select autofocus [(ngModel)]="cotizacion.tipo" (ngModelChange)="cotizacion.id_linea=0"><option value="nuevo_producto">Producto nuevo</option><option value="aumento_cantidad">Aumento de cantidad</option><option value="recotizacion">Recotización</option></select></label>
+        <label><span>Producto o línea *</span><select [(ngModel)]="cotizacion.id_linea"><option [ngValue]="0">Seleccionar</option>@for(l of lineasCotizables();track l.id_linea){<option [ngValue]="l.id_linea">{{l.descripcion}}</option>}</select></label>
+        @if(cotizacion.tipo==='aumento_cantidad'){<label><span>Cantidad adicional *</span><input type="number" min="0.001" [(ngModel)]="cotizacion.cantidad_adicional"></label>}
+      </div>
+      @if(itemsCotizacionPendientes().length){<div class="pending-quote-items"><strong>Productos por guardar</strong>@for(item of itemsCotizacionPendientes();track $index){<div><span><b>{{item.descripcion}}</b><small>{{tipoTexto(item.tipo)}}@if(item.cantidad_adicional){ · +{{item.cantidad_adicional}} unidades}</small></span><button type="button" class="danger-quiet compact" aria-label="Quitar producto" (click)="quitarItemPendiente($index)"><i class="bx bx-x"></i></button></div>}</div>}
+      <div class="actions"><button class="quiet" [disabled]="procesando()" (click)="cancelarCotizacion()">Cancelar</button><button class="secondary" [disabled]="procesando()" (click)="agregarItem()">Añadir producto</button><button class="primary" [disabled]="procesando()" (click)="terminarCotizacion()">Terminar</button></div>
+    </section>
+  }
+
+  @if(panel()==='aprobacion'&&itemAprobacion();as item){
+    <div class="planning-modal-backdrop" (click)="panel.set(null)"></div>
+    <section class="inline-editor planning-modal approval-modal" role="dialog" aria-modal="true" aria-labelledby="approval-title">
+      <button class="planning-modal-close" type="button" aria-label="Cerrar formulario" (click)="panel.set(null)"><i class="bx bx-x"></i></button>
+      <div class="planning-editor-title"><span><i class="bx bx-check-circle"></i></span><div><h3 id="approval-title">{{editandoAprobacion()?'Editar decisión aprobada':'Aprobar producto'}}</h3><p>{{item.descripcion_linea}} · Confirma las condiciones definitivas de compra.</p></div></div>
+      @if(item.tipo==='aumento_cantidad'){
+        <div class="increase-quantity-summary"><div><span>Cantidad actual</span><strong>{{cantidadActualItem(item)|number:'1.0-3'}}</strong></div><i class="bx bx-plus"></i><div><span>Cantidad adicional</span><strong>{{item.cantidad_adicional|number:'1.0-3'}}</strong></div><i class="bx bx-right-arrow-alt"></i><div class="result"><span>Cantidad final</span><strong>{{aprobacion.cantidad_final|number:'1.0-3'}}</strong></div></div>
+        @if(esAumentoConPrecioDiferente(item)){<div class="separate-purchase-warning"><i class="bx bx-error-circle"></i><div><strong>El precio cambió de {{item.precio_actual_linea}} a {{item.ultima_ronda?.precio_unitario_rmb}} RMB</strong><span>El producto original no se modificará. Las {{item.cantidad_adicional}} unidades adicionales se registrarán como una compra separada.</span></div></div>}
+      }
+      <div class="approval-form">
+        <label><span>Cantidad final *</span><input type="number" min="0.001" step="0.001" [(ngModel)]="aprobacion.cantidad_final" [readonly]="item.tipo==='recotizacion'||item.tipo==='aumento_cantidad'"></label>
+        <label><span>Unidad *</span><input type="text" maxlength="50" placeholder="Ej. unidades, cajas" [(ngModel)]="aprobacion.unidad"></label>
+        <label><span>Precio unitario respondido *</span><div class="money-input"><span>RMB</span><input type="number" min="0.0001" step="0.0001" [(ngModel)]="aprobacion.precio_unitario_rmb" readonly></div></label>
+        <label><span>Proveedor registrado</span><select [(ngModel)]="aprobacion.proveedor_id"><option [ngValue]="null">Sin proveedor registrado</option>@for(pr of proveedores();track pr.id_proveedor){<option [ngValue]="pr.id_proveedor">{{pr.codigo_tienda}} · {{pr.nombre||'Sin nombre'}}</option>}</select></label>
+        <label class="wide"><span>Observación <small>Opcional</small></span><textarea rows="3" maxlength="1000" placeholder="Acuerdo o indicación adicional" [(ngModel)]="aprobacion.observacion"></textarea></label>
+      </div>
+      <div class="approval-total"><span>{{esAumentoConPrecioDiferente(item)?'Importe de la compra separada':'Importe calculado'}}</span><strong>{{(esAumentoConPrecioDiferente(item)?totalCompraSeparada(item):totalAprobacion())|number:'1.2-4'}} RMB</strong><small>@if(esAumentoConPrecioDiferente(item)){ {{item.cantidad_adicional||0}} {{aprobacion.unidad||'unidades'}} × {{item.ultima_ronda?.precio_unitario_rmb||0}} RMB }@else{ {{aprobacion.cantidad_final||0}} {{aprobacion.unidad||'unidades'}} × {{aprobacion.precio_unitario_rmb||0}} RMB }</small></div>
+      <div class="actions"><button class="quiet" (click)="panel.set(null)">Cancelar</button>@if(esAumentoConPrecioDiferente(item)){<button class="primary" (click)="registrarCompraSeparada(item)">Registrar como compra separada</button>}@else{<button class="primary" (click)="confirmarAprobacion()">{{editandoAprobacion()?'Guardar cambios':'Confirmar aprobación'}}</button>}</div>
+    </section>
+  }
+
+  <div class="quote-table-wrap">
+    <table class="quote-table">
+      <thead><tr><th>N.º cotización</th><th>Estado</th><th>Fecha</th><th>Productos</th><th>Resultado</th><th class="quote-actions-column">Acción</th></tr></thead>
+      <tbody>
+        @for(s of cotizacionesVisibles();track s.id_solicitud){
+          <tr class="quote-row" [attr.data-stage]="s.estado==='cerrada'?'historial':clasificacionCotizacion(s)">
+            <td><strong>#{{s.id_solicitud}}</strong></td>
+            <td><span class="quote-stage">{{s.estado==='cerrada'?'Cerrada':estadoCotizacionTexto(s)}}</span></td>
+            <td>{{s.fecha_creacion|date:'dd MMM y'}}</td>
+            <td>{{s.total_items||0}}</td>
+            <td><div class="quote-result"><span title="Pendientes"><b>{{s.items_pendientes||0}}</b> pendientes</span><span class="approved" title="Aprobados"><b>{{s.items_aprobados||0}}</b> aprobados</span><span class="rejected" title="Rechazados"><b>{{s.items_rechazados||0}}</b> rechazados</span></div></td>
+            <td class="quote-actions-column"><button class="quiet compact" (click)="verSolicitud(s)">{{cotizacionAbierta()===s.id_solicitud?'Ocultar':'Ver detalles'}} <i class="bx" [class.bx-chevron-up]="cotizacionAbierta()===s.id_solicitud" [class.bx-chevron-down]="cotizacionAbierta()!==s.id_solicitud"></i></button></td>
+          </tr>
+          @if(cotizacionAbierta()===s.id_solicitud){
+            <tr class="quote-detail-row"><td colspan="6">
+              <div class="quote-detail">
+                <div class="quote-detail-head">
+                  <div><strong>Detalle de la cotización #{{s.id_solicitud}}</strong><span>Las acciones disponibles dependen de su estado actual.</span></div>
+                  <div class="request-actions">
+                    @if(s.estado==='borrador'){
+                      <button class="quiet" (click)="abrirAgregarProductos(s)"><i class="bx bx-plus"></i> Agregar productos</button>
+                      @if((s.total_items||0)===0){<button class="danger-quiet" (click)="eliminarCotizacion(s)">Eliminar cotización</button>}
+                      @if((s.total_items||0)>0){<button class="primary" (click)="enviar(s)">Generar enlace de cotización</button>}
+                    }@else if(s.estado!=='cerrada'&&clasificacionCotizacion(s)==='esperando'){
+                      <button class="quiet" (click)="enviar(s)">Generar nuevo enlace</button>
+                    }@else if(s.estado!=='cerrada'&&clasificacionCotizacion(s)==='por_decidir'){
+                      <button class="quiet" (click)="enviar(s)">Generar enlace de pendientes</button>
+                    }@else if(s.estado!=='cerrada'&&clasificacionCotizacion(s)==='resuelta'){
+                      <button class="primary" (click)="cerrar(s)">{{(s.items_aprobados||0)>0?'Cerrar y generar confirmación':'Cerrar cotización'}}</button>
+                    }
+                  </div>
+                </div>
+                @if(s.estado!=='cerrada'&&clasificacionCotizacion(s)==='resuelta'){<div class="resolved-callout"><i class="bx bx-check-circle"></i><div><strong>Cotización resuelta</strong><span>Todos los productos ya tienen una decisión. Ciérrala para moverla al historial.</span></div></div>}
+                <div class="items">
+                  @for(item of s.items;track item.id_item){
+                    <div class="item">
+                      <div><strong>{{item.descripcion_linea||('Línea #'+item.id_linea)}}</strong><span>{{tipoTexto(item.tipo)}} · {{estadoTexto(item.estado_item)}}</span>@if(item.motivo_rechazo){<small>Motivo: {{item.motivo_rechazo}}</small>}@if(item.ultima_ronda?.comentario_agente){<small>Agente: {{item.ultima_ronda?.comentario_agente}}</small>}</div>
+                      @if(s.estado==='borrador'){<button class="danger-quiet compact" (click)="quitarProductoCotizacion(item)">Quitar</button>}
+                      @else if(item.ultima_ronda&&item.estado_item==='pendiente'){
+                        <div class="decision quote-response-summary"><span class="response-received"><i class="bx bx-check-circle"></i> Respuesta recibida</span><button class="secondary compact" type="button" (click)="verRespuestaCotizacion(item)"><i class="bx bx-show"></i> Ver respuesta</button></div>
+                      }
+                      @else if(item.estado_item==='aprobado'&&s.estado!=='cerrada'&&!(s.confirmaciones?.length)){<div class="decision"><span>{{item.cantidad_despues_aprobacion}} {{item.unidad_aprobada||'unidades'}} · {{item.precio_despues_aprobacion}} RMB</span><button class="quiet compact" (click)="abrirAprobacion(item,true)">Editar decisión</button></div>}
+                      @else if(s.estado==='cerrada'&&item.estado_item==='rechazado'){<button class="quiet compact" (click)="recotizar(item)">Nueva cotización</button>}
+                    </div>
+                  }@empty{<div class="empty-small">Esta cotización todavía no tiene productos.</div>}
+                </div>
+                @if(s.confirmaciones?.length){<div class="confirmation-list"><h4>Confirmaciones</h4>@for(c of s.confirmaciones;track c.id_confirmacion){<div class="item"><div><strong>Confirmación N.º {{c.numero}} · v{{c.version}}</strong><span>{{c.estado==='enviada'?'Enviada':'Generada'}}@if(c.reemplazada_por_id){ · Reemplazada}</span></div><div class="decision"><a class="quiet" [href]="c.archivo_url" target="_blank">PDF</a><button class="quiet" (click)="mostrarConfirmacion(c)">Compartir</button>@if(c.estado==='generada'&&!c.reemplazada_por_id){<button class="approve" (click)="marcarEnviada(c)">Marcar enviada</button>}@if(!c.reemplazada_por_id){<button class="quiet" (click)="nuevaVersion(c)">Nueva versión</button>}</div></div>}</div>}
+              </div>
+            </td></tr>
+          }
+        }@empty{<tr><td colspan="6"><div class="empty-small quote-empty"><i class="bx bx-receipt"></i><strong>{{vistaCotizaciones()==='activas'?'No hay cotizaciones activas':'Todavía no hay historial'}}</strong><span>{{vistaCotizaciones()==='activas'?'Crea una nueva cotización para comenzar.':'Las cotizaciones cerradas aparecerán aquí.'}}</span></div></td></tr>}
+      </tbody>
+    </table>
+  </div>
+  @if(totalPaginasCotizaciones()>1){<nav class="quote-pagination"><span>Mostrando {{(paginaCotizaciones()-1)*tamanoPaginaCotizaciones+1}}–{{hastaCotizacion()}} de {{cotizacionesFiltradas().length}} cotizaciones</span><div><button type="button" (click)="irPaginaCotizaciones(paginaCotizaciones()-1)" [disabled]="paginaCotizaciones()===1">Anterior</button><button type="button" (click)="irPaginaCotizaciones(paginaCotizaciones()+1)" [disabled]="paginaCotizaciones()===totalPaginasCotizaciones()">Siguiente</button></div></nav>}
+</section>
+}
+</ng-container>
+@if (dialogo(); as dialog) {
+  <app-action-dialog
+    [title]="dialog.title"
+    [message]="dialog.message"
+    [type]="dialog.type"
+    [confirmText]="dialog.confirmText"
+    [inputLabel]="dialog.inputLabel || ''"
+    [inputType]="dialog.inputType || 'text'"
+    [inputPlaceholder]="dialog.inputPlaceholder || ''"
+    [inputRequired]="dialog.inputRequired || false"
+    [loading]="procesando()"
+    (accepted)="aceptarDialogo($event)"
+    (cancelled)="cerrarDialogo()"
+  />
+}

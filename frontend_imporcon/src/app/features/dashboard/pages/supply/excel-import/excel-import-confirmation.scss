@@ -1,0 +1,33 @@
+/* Alinea la pantalla de confirmación con los encabezados de Planificación y Gestión. */
+:host { --muted: #526277; }
+
+.back {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: #475569;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 20px;
+  font-weight: 650;
+  transition: background 160ms, color 160ms, border-color 160ms;
+}
+
+.back:hover { color: var(--blue); border-color: #b9cdf5; background: #eef4ff; }
+.back:focus-visible { outline: 3px solid rgba(30, 86, 192, .22); outline-offset: 2px; }
+
+h1 {
+  color: #1e293b;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+
+.page-title > p {
+  max-width: 760px;
+  color: #475569;
+  font-weight: 500;
+  line-height: 1.5;
+}

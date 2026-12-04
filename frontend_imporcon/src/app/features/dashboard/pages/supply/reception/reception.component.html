@@ -1,0 +1,138 @@
+<nav class="reception-nav">
+  <a class="back compact-back" [routerLink]="['/dashboard/importaciones/pedidos', idPedido]" aria-label="Volver al pedido" title="Volver al pedido"><span aria-hidden="true">&lt;&lt;</span></a>
+</nav>
+
+@if (cargando()) {
+  <div class="loading"><i class="bx bx-loader-alt bx-spin"></i><span>Cargando recepción…</span></div>
+} @else if (detalle(); as d) {
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">{{d.contenedor.numero_pedido}} · {{d.contenedor.codigo_contenedor}}</span>
+      <div class="title"><h1>Recepción de mercadería</h1><span class="status" [attr.data-state]="d.estado">{{estado(d.estado)}}</span></div>
+    </div>
+    <div class="head-actions">
+      @if (d.estado !== 'finalizada' && esAdmin() && d.cajas_contadas !== null) {
+        <button type="button" (click)="abrirFinalizacion()"><i class="bx bx-check-circle"></i> Finalizar recepción</button>
+      }
+    </div>
+  </header>
+
+  @if (error()) { <div class="notice error"><i class="bx bx-error-circle"></i><span>{{error()}}</span></div> }
+  @if (exito()) { <div class="notice success"><i class="bx bx-check-circle"></i><span>{{exito()}}</span></div> }
+
+  <section class="counts" aria-label="Resumen del conteo">
+    <article><div><strong>{{d.cajas_esperadas ?? 'Pendiente'}}</strong><small>Cajas esperadas</small>@if(d.cajas_esperadas_incompletas){<span>Faltan datos en el Excel</span>}@else{<span>Según mercadería embarcada</span>}</div><div class="metric-icon"><i class="bx bx-package"></i></div></article>
+    <article><div><strong>{{d.cajas_contadas ?? 'Sin registrar'}}</strong><small>Cajas contadas</small><span>Conteo físico final</span></div><div class="metric-icon"><i class="bx bx-check-square"></i></div></article>
+    <article [class.warn]="d.diferencia_cajas !== '0.00' && d.diferencia_cajas !== null"><div><strong>{{d.diferencia_cajas === null ? 'Pendiente' : (+d.diferencia_cajas > 0 ? '+' : '') + d.diferencia_cajas}}</strong><small>Diferencia</small><span>@if(+d.diferencia_cajas<0){Faltan cajas}@else if(+d.diferencia_cajas>0){Sobran cajas}@else if(d.diferencia_cajas==='0.00'){Conteo exacto}@else{Requiere conteo}</span></div><div class="metric-icon"><i class="bx bx-transfer"></i></div></article>
+  </section>
+
+  @if (d.estado !== 'finalizada') {
+    <section class="action-bar">
+      <div><h2>Registro de recepción</h2><p>Registra el conteo total y únicamente los productos que presenten daño o faltante.</p></div>
+      <div class="toolbar"><button type="button" class="secondary" (click)="abrirConteo()"><i class="bx bx-calculator"></i> {{d.cajas_contadas === null ? 'Registrar conteo' : 'Editar conteo'}}</button><button type="button" (click)="abrirIncidencia()"><i class="bx bx-plus"></i> Registrar daño</button></div>
+    </section>
+  }
+
+  @if (panel() === 'conteo') {
+    <div class="modal-backdrop" (click)="panel.set(null)"></div>
+    <section class="reception-modal count-modal" role="dialog" aria-modal="true" aria-labelledby="count-title">
+      <header><div class="modal-icon"><i class="bx bx-calculator"></i></div><div><span>Conteo físico</span><h2 id="count-title">Total de cajas recibidas</h2><p>Una caja dañada también cuenta como recibida.</p></div><button class="icon-button" type="button" aria-label="Cerrar" (click)="panel.set(null)"><i class="bx bx-x"></i></button></header>
+      <div class="modal-body">@if(error()){<div class="form-modal-error"><i class="bx bx-error-circle"></i>{{error()}}</div>}<label>Cajas contadas<input type="number" min="0" step="1" [(ngModel)]="cajas" /></label></div>
+      <footer><button type="button" class="quiet" (click)="panel.set(null)">Cancelar</button><button type="button" (click)="guardarConteo()" [disabled]="procesando()">Guardar conteo</button></footer>
+    </section>
+  }
+
+  @if (panel() === 'incidencia') {
+    <div class="modal-backdrop" (click)="cancelarIncidencia()"></div>
+    <section class="reception-modal damage-modal" role="dialog" aria-modal="true" aria-labelledby="damage-title">
+      <header><div class="modal-icon danger-icon"><i class="bx bx-error-circle"></i></div><div><span>{{rectificacionFinal()?'Acción administrativa':(incidenciaEditando() ? 'Editar registro' : 'Nueva excepción')}}</span><h2 id="damage-title">{{rectificacionFinal()?'Rectificar error de registro':(incidenciaEditando() ? 'Actualizar daño o faltante' : 'Registrar producto dañado o faltante')}}</h2><p>{{rectificacionFinal()?'La recepción permanecerá finalizada y el cambio quedará en el historial.':'La fila original del Excel no se modifica.'}}</p></div><button class="icon-button" type="button" aria-label="Cerrar" (click)="cancelarIncidencia()"><i class="bx bx-x"></i></button></header>
+      <div class="modal-body form-grid">
+        @if(error()){<div class="form-modal-error"><i class="bx bx-error-circle"></i>{{error()}}</div>}
+        <label>Tipo<select [(ngModel)]="incidencia.tipo" [disabled]="rectificacionFinal()"><option value="danado">Producto dañado</option><option value="faltante">Producto faltante</option></select></label>
+        <label class="product-field">Producto afectado<select [(ngModel)]="incidencia.linea_pedido_id" [disabled]="rectificacionFinal()"><option [ngValue]="null">Seleccionar producto embarcado</option>@for(l of d.lineas_embarcadas; track l.id_linea){<option [ngValue]="l.id_linea">{{l.codigo_item_excel || 'Sin código'}} · {{l.descripcion}} · {{l.cantidad}} {{l.unidad_texto || ''}}</option>}</select></label>
+        <label>Unidades {{incidencia.tipo === 'faltante' ? 'faltantes' : 'afectadas'}}<input type="number" min="0.001" step="0.001" [(ngModel)]="incidencia.piezas_afectadas" /></label>
+        @if (incidencia.tipo === 'danado') { <label>Unidades recuperadas<input type="number" min="0" step="0.001" [(ngModel)]="incidencia.piezas_recuperadas" /></label> }
+        <div class="reception-balance"><div class="loss-preview"><small>Unidades no utilizables</small><strong>{{unidadesNoUtilizables()|number:'1.0-3'}}</strong><span>Se descontarán del producto.</span></div><div class="usable-preview"><small>Unidades utilizables restantes</small><strong>{{unidadesUtilizablesRestantes()|number:'1.0-3'}}</strong><span>@if(lineaSeleccionada();as linea){De {{linea.cantidad|number:'1.0-3'}} {{linea.unidad_texto||'unidades'}} embarcadas.}@else{Selecciona un producto para calcular el saldo.}</span></div></div>
+        @if(!rectificacionFinal()){<label>Evidencia fotográfica <span class="optional">Opcional</span><input type="file" accept="image/*" capture="environment" (change)="elegirFoto($event)" /></label>}
+        <label class="note">Descripción del daño <span class="optional">Opcional</span><textarea rows="3" [(ngModel)]="incidencia.nota" placeholder="Ej.: producto mojado, empaque roto…"></textarea></label>
+        @if(rectificacionFinal()){<label class="note">Motivo de la rectificación<textarea rows="3" [(ngModel)]="motivoRectificacion" placeholder="Ej.: se escribieron 1000 unidades en lugar de 100" required></textarea></label>}
+      </div>
+      <footer><button type="button" class="quiet" (click)="cancelarIncidencia()">Cancelar</button><button type="button" (click)="guardarIncidencia()" [disabled]="procesando() || (rectificacionFinal() && !motivoRectificacion.trim())">{{rectificacionFinal()?'Confirmar rectificación':(incidenciaEditando() ? 'Guardar cambios' : 'Registrar daño')}}</button></footer>
+    </section>
+  }
+
+  <section class="section-heading">
+    <div><span>Excepciones encontradas</span><h2>Productos dañados o faltantes</h2></div>
+  </section>
+  <section class="incidents">
+    <div class="incident-table-wrap">
+      <table class="incident-table">
+        <thead><tr><th>Tipo</th><th>Producto</th><th>Registrado por</th><th>Afectadas</th><th>Recuperadas</th><th>No utilizables</th><th>Utilizables</th><th aria-label="Acciones"></th></tr></thead>
+        <tbody>
+          @for(i of vigentes(); track i.id_incidencia) {
+            <tr>
+              <td data-label="Tipo"><span class="type" [attr.data-type]="i.tipo">{{estado(i.tipo)}}</span></td>
+              <td data-label="Producto" class="incident-product"><strong>{{i.linea_codigo || 'Sin código'}}</strong><span>{{i.linea_descripcion}}</span></td>
+              <td data-label="Registrado por" class="incident-author"><strong>{{i.usuario_nombre || ('Usuario '+i.usuario_id)}}</strong><span>{{i.fecha_registro|date:'dd MMM y · HH:mm'}}</span></td>
+              <td data-label="Afectadas" class="quantity">{{i.piezas_afectadas|number:'1.0-3'}} {{i.unidad_texto || 'unidades'}}</td>
+              <td data-label="Recuperadas" class="quantity">{{i.piezas_recuperadas|number:'1.0-3'}}</td>
+              <td data-label="No utilizables" class="quantity loss-value">{{i.piezas_perdidas|number:'1.0-3'}}</td>
+              <td data-label="Utilizables" class="quantity usable-value">{{saldoUtilizable(i)|number:'1.0-3'}}</td>
+              <td class="incident-row-actions"><button type="button" class="view-incident" (click)="incidenciaDetalle.set(i)" [attr.aria-label]="'Ver detalle de '+i.linea_descripcion" title="Ver detalle"><i class="bx bx-show"></i></button>@if(d.estado !== 'finalizada'){<button type="button" class="edit-incident" (click)="abrirIncidencia(i)" aria-label="Editar registro" title="Editar"><i class="bx bx-edit-alt"></i></button><button type="button" class="remove-incident" (click)="prepararRetiro(i)" aria-label="Quitar registro" title="Quitar registro"><i class="bx bx-trash"></i></button>}@else if(esAdmin() && i.puede_rectificar){<button type="button" class="rectify-incident" (click)="abrirRectificacion(i)" aria-label="Rectificar error" title="Rectificar error"><i class="bx bx-edit-alt"></i></button>}</td>
+            </tr>
+          } @empty {
+            <tr class="empty-row"><td colspan="8"><div class="empty"><i class="bx bx-check-shield"></i><strong>Sin daños registrados</strong><span>Hasta el momento no se registraron productos dañados o faltantes.</span></div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (incidenciaDetalle(); as registro) {
+    <div class="modal-backdrop" (click)="incidenciaDetalle.set(null)"></div>
+    <section class="reception-modal incident-detail-modal" role="dialog" aria-modal="true" aria-labelledby="incident-detail-title">
+      <header><div class="modal-icon"><i class="bx bx-show"></i></div><div><span>{{estado(registro.tipo)}}</span><h2 id="incident-detail-title">{{registro.linea_codigo || 'Sin código'}} · {{registro.linea_descripcion}}</h2><p>Detalle registrado durante la recepción.</p></div><button class="icon-button" type="button" aria-label="Cerrar" (click)="incidenciaDetalle.set(null)"><i class="bx bx-x"></i></button></header>
+      <div class="modal-body incident-detail-body">
+        <div class="detail-values"><div><small>Unidades afectadas</small><strong>{{registro.piezas_afectadas|number:'1.0-3'}} {{registro.unidad_texto || 'unidades'}}</strong></div><div><small>Recuperadas</small><strong>{{registro.piezas_recuperadas|number:'1.0-3'}}</strong></div><div class="loss"><small>No utilizables</small><strong>{{registro.piezas_perdidas|number:'1.0-3'}}</strong></div><div class="usable"><small>Utilizables restantes</small><strong>{{saldoUtilizable(registro)|number:'1.0-3'}}</strong></div></div>
+        <section class="detail-note"><small>Descripción</small><p>{{registro.nota || 'Sin descripción adicional.'}}</p></section>
+        <section class="detail-photo"><small>Fotografía de evidencia</small>@if(registro.foto_evidencia){<a [href]="registro.foto_evidencia" target="_blank" rel="noopener" title="Abrir imagen en tamaño completo"><img [src]="registro.foto_evidencia" [alt]="'Evidencia de '+registro.linea_descripcion" /></a>}@else{<div class="no-photo"><i class="bx bx-image"></i><span>No se adjuntó una fotografía.</span></div>}</section>
+        <p class="detail-author">Registrado por {{registro.usuario_nombre || ('Usuario '+registro.usuario_id)}} · {{registro.fecha_registro|date:'dd MMM y · HH:mm'}}</p>
+      </div>
+      <footer><button type="button" class="quiet" (click)="incidenciaDetalle.set(null)">Cerrar</button></footer>
+    </section>
+  }
+
+  <details class="history">
+    <summary><span><i class="bx bx-history"></i> Historial de recepción</span><b>{{d.historial.length}}</b></summary>
+    <div class="history-list">@for(h of d.historial; track h.id_historial){<div class="history-line"><i class="bx bx-check"></i><div><strong>{{h.usuario_nombre || ('Usuario '+h.usuario_id)}} {{resumenHistorial(h)}}</strong><span>{{h.fecha|date:'dd MMM y · HH:mm'}}@if(h.motivo){ · {{h.motivo}}}</span></div></div>}@empty{<div class="history-empty">Todavía no se registraron acciones.</div>}</div>
+  </details>
+
+  @if (incidenciaQuitar(); as registro) {
+    <div class="modal-backdrop" (click)="incidenciaQuitar.set(null)"></div>
+    <section class="reception-modal" role="dialog" aria-modal="true" aria-labelledby="remove-title">
+      <header><div class="modal-icon danger-icon"><i class="bx bx-trash"></i></div><div><span>Registro incorrecto</span><h2 id="remove-title">Quitar {{registro.linea_codigo}} · {{registro.linea_descripcion}}</h2><p>No se usará para calcular unidades no utilizables.</p></div><button class="icon-button" (click)="incidenciaQuitar.set(null)" aria-label="Cerrar"><i class="bx bx-x"></i></button></header>
+      <div class="modal-body"><label>Motivo breve<textarea rows="3" [(ngModel)]="motivoRetiro" placeholder="Ej.: registro duplicado"></textarea></label></div>
+      <footer><button class="quiet" (click)="incidenciaQuitar.set(null)">Cancelar</button><button class="danger-button" (click)="confirmarRetiro()" [disabled]="procesando() || !motivoRetiro.trim()">Quitar registro</button></footer>
+    </section>
+  }
+
+  @if (mostrarFinalizacion()) {
+    <div class="modal-backdrop" (click)="mostrarFinalizacion.set(false)"></div>
+    <section class="reception-modal" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+      <header><div class="modal-icon success-icon"><i class="bx bx-check"></i></div><div><span>Cierre definitivo</span><h2 id="finish-title">Finalizar recepción</h2><p>Después del cierre no podrán agregarse daños, faltantes ni modificarse el conteo.</p></div><button class="icon-button" (click)="mostrarFinalizacion.set(false)" aria-label="Cerrar"><i class="bx bx-x"></i></button></header>
+      <div class="modal-body summary-body"><div><span>Cajas contadas</span><strong>{{d.cajas_contadas}}</strong></div><div><span>Diferencia</span><strong>{{d.diferencia_cajas === null ? 'Pendiente' : d.diferencia_cajas}}</strong></div><div><span>Daños o faltantes</span><strong>{{vigentes().length}}</strong></div>@if(d.diferencia_cajas !== '0.00' || d.cajas_esperadas_incompletas){<p class="modal-warning"><i class="bx bx-error"></i> Hay una diferencia o datos incompletos. Finaliza solamente si ya fueron verificados.</p>}<label class="check"><input type="checkbox" [(ngModel)]="confirmacionCierre" />Confirmo que revisé el conteo y todas las incidencias. Los daños posteriores se registrarán en Inventario.</label></div>
+      <footer><button class="quiet" (click)="mostrarFinalizacion.set(false)">Volver</button><button (click)="confirmarFinalizacion()" [disabled]="procesando() || !confirmacionCierre">Finalizar definitivamente</button></footer>
+    </section>
+  }
+
+}
+@if (dialogo(); as dialog) {
+  <app-action-dialog
+    [title]="dialog.titulo"
+    [message]="dialog.mensaje"
+    [type]="dialog.tipo"
+    confirmText="Aceptar"
+    (accepted)="dialogo.set(null)"
+    (cancelled)="dialogo.set(null)"
+  />
+}

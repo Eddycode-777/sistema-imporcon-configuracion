@@ -1,0 +1,12 @@
+# El repositorio contiene frontend y backend en carpetas hermanas. Para los
+# imports Django `apps.*`, la raíz importable es backend_imporcon, no la raíz
+# general del workspace.
+project-includes = ["backend_imporcon"]
+project-excludes = [
+    "backend_imporcon/venv/**",
+    "backend_imporcon/**/__pycache__/**",
+    "frontend_imporcon/**",
+]
+search-path = ["backend_imporcon"]
+python-interpreter-path = "backend_imporcon/venv/Scripts/python.exe"
+python-version = "3.13"

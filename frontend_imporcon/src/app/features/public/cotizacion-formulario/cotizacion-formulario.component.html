@@ -1,0 +1,27 @@
+<main class="quote-shell">
+  <header class="brand"><div class="mark"><i class="bx bx-package"></i></div><div><strong>IMPORCON</strong><span>Solicitud de cotización</span></div></header>
+  @if(cargando()){<section class="loading"><div></div><div></div><div></div></section>}
+  @else if(error()&&!formulario()){<section class="terminal"><i class="bx bx-link-alt"></i><h1>El enlace ya no está disponible</h1><p>{{error()}}</p></section>}
+  @else if(completado()){<section class="terminal success"><i class="bx bx-check"></i><h1>Cotización enviada</h1><p>Gracias. La respuesta ya está disponible para IMPORCON.</p></section>}
+  @else if(formulario();as f){
+    <section class="intro"><div><h1>{{f.numero_pedido||'Pedido de IMPORCON'}}</h1><p>{{f.nota_destino||'Por favor, completa la información solicitada.'}}</p></div>@if(f.fecha_expiracion){<span>Disponible hasta {{f.fecha_expiracion|date:'dd MMM y, HH:mm'}}</span>}</section>
+    @if(error()){<div class="alert" role="alert">{{error()}}</div>}
+    <form (ngSubmit)="enviar()"><div class="items">
+      @for(item of f.items;track item.id_item){<article>
+        <header><div><span>{{tipo(item.tipo)}}</span><h2>{{item.descripcion}}</h2></div><b>#{{item.id_item}}</b></header>
+        <dl>
+          @if(item.tipo==='nuevo_producto'){<div><dt>Cantidad solicitada</dt><dd>{{item.cantidad_actual|number:'1.0-3'}} unidades</dd></div>}
+          @else if(item.tipo==='aumento_cantidad'){<div><dt>Cantidad actual</dt><dd>{{item.cantidad_actual|number:'1.0-3'}} unidades</dd></div><div><dt>Aumento solicitado</dt><dd>+{{item.cantidad_adicional|number:'1.0-3'}} unidades</dd></div><div><dt>Cantidad resultante</dt><dd>{{cantidadResultante(item)|number:'1.0-3'}} unidades</dd></div>}
+          @else{<div><dt>Cantidad a recotizar</dt><dd>{{item.cantidad_actual|number:'1.0-3'}} unidades</dd></div>}
+          @if(item.precio_referencia_rmb){<div><dt>Referencia anterior</dt><dd>{{item.precio_referencia_rmb}} RMB por unidad</dd></div>}
+        </dl>
+        <div class="fields">
+          <label><span>Disponibilidad *</span><select [(ngModel)]="respuestas[item.id_item].disponibilidad" [name]="'disponibilidad'+item.id_item" (ngModelChange)="cambiarDisponibilidad(item.id_item)"><option value="disponible">Disponible</option><option value="agotado">Agotado</option><option value="no_encontrado">No encontrado</option></select></label>
+          @if(respuestas[item.id_item].disponibilidad==='disponible'){<label><span>Precio por unidad (RMB) *</span><div class="money"><input required type="number" min="0" step="0.0001" inputmode="decimal" [(ngModel)]="respuestas[item.id_item].precio_unitario_rmb" [name]="'precio'+item.id_item"><em>RMB</em></div></label><div class="quote-calculation"><span>Total de la cantidad solicitada</span><strong>{{totalCotizado(item)|number:'1.2-4'}} RMB</strong><small>{{cantidadSolicitada(item)|number:'1.0-3'}} unidades × {{(respuestas[item.id_item].precio_unitario_rmb||0)|number:'1.2-4'}} RMB</small></div>}@else{<div class="unavailable"><i class="bx bx-info-circle"></i><span>No es necesario registrar un precio.</span></div>}
+          <label class="comment-field"><span>Comentario para IMPORCON</span><textarea maxlength="1000" rows="3" [(ngModel)]="respuestas[item.id_item].comentario_agente" [name]="'comentario'+item.id_item" placeholder="Ej.: agotado temporalmente, disponible en otro color o fecha estimada"></textarea></label>
+          <div class="photo-field"><span>Foto del producto</span>@if(vistasFoto[item.id_item]){<div class="photo-preview"><img [src]="vistasFoto[item.id_item]" [alt]="'Vista previa de '+item.descripcion"><div><strong>{{fotos[item.id_item]?.name}}</strong><small>Imagen seleccionada</small></div><button type="button" (click)="quitarFoto(item.id_item)" aria-label="Quitar imagen"><i class="bx bx-trash"></i></button></div>}@else{<label class="photo-picker" [for]="'foto'+item.id_item"><i class="bx bx-image-add" aria-hidden="true"></i><span><strong>Seleccionar imagen</strong><small>JPG, PNG o WEBP · máximo 5 MB</small></span></label>}<input class="photo-input" type="file" accept="image/jpeg,image/png,image/webp" [id]="'foto'+item.id_item" [name]="'foto'+item.id_item" (change)="seleccionarFoto($event,item.id_item)"></div>
+        </div>
+      </article>}
+    </div><button class="submit" type="submit" [disabled]="enviando()">{{enviando()?'Enviando…':'Enviar cotización'}} <i class="bx bx-right-arrow-alt"></i></button><p class="privacy">Este enlace es personal y se desactiva después de enviar la respuesta.</p></form>
+  }
+</main>

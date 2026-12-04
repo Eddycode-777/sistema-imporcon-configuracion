@@ -1,0 +1,232 @@
+<div class="profile-page">
+
+  <!-- ── Cabecera ──────────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Mi Perfil</h2>
+      <p class="page-subtitle">Administra tu información personal y seguridad de cuenta.</p>
+    </div>
+  </div>
+
+  <!-- ── Skeleton mientras carga ──────────────────────────────────────────── -->
+  <div class="profile-layout" *ngIf="cargandoPerfil()">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card tall"></div>
+  </div>
+
+  <!-- ── Contenido principal ──────────────────────────────────────────────── -->
+  <div class="profile-layout" *ngIf="!cargandoPerfil()">
+
+    <!-- COLUMNA IZQUIERDA: tarjeta de identidad -->
+    <div class="identity-card card">
+      <div class="avatar-wrap">
+        <ng-container *ngIf="perfilCompleto()?.avatar; else noAvatar">
+          <img [src]="baseUrl + perfilCompleto()?.avatar" alt="Avatar" class="avatar-img" />
+        </ng-container>
+        <ng-template #noAvatar>
+          <div class="avatar-circle">{{ iniciales() }}</div>
+        </ng-template>
+        
+        <div class="avatar-badge" [class.admin]="sesion()?.nombre_rol === 'ADMINISTRADOR'">
+          <i class="bx" [ngClass]="sesion()?.nombre_rol === 'ADMINISTRADOR' ? 'bxs-crown' : 'bxs-user'"></i>
+        </div>
+        
+        <label class="avatar-edit-btn" [class.uploading]="subiendoAvatar()">
+          <i class="bx bx-camera" *ngIf="!subiendoAvatar()"></i>
+          <i class="bx bx-loader bx-spin" *ngIf="subiendoAvatar()"></i>
+          <input type="file" hidden accept="image/*" (change)="onAvatarSelected($event)" [disabled]="subiendoAvatar()">
+        </label>
+      </div>
+
+      <h3 class="id-name">{{ perfilCompleto()?.nombre_completo ?? sesion()?.nombre_completo }}</h3>
+      <span class="id-role" [class.admin]="sesion()?.nombre_rol === 'ADMINISTRADOR'">
+        {{ nombreRol() }}
+      </span>
+
+      <div class="id-info-list">
+        <div class="id-info-item">
+          <i class="bx bx-at"></i>
+          <span>{{ perfilCompleto()?.username ?? sesion()?.username }}</span>
+        </div>
+        <div class="id-info-item">
+          <i class="bx bx-envelope"></i>
+          <span>{{ perfilCompleto()?.email ?? '—' }}</span>
+        </div>
+        <div class="id-info-item">
+          <i class="bx bx-calendar"></i>
+          <span class="info-label">Miembro desde {{ (perfilCompleto()?.fecha_creacion | date:'mediumDate') ?? 'N/A' }}</span>
+        </div>
+        <div class="id-info-item">
+          <i class="bx bx-time-five"></i>
+          <span>Último acceso: {{ (perfilCompleto()?.ultimo_acceso | date:'short') ?? 'Primera vez' }}</span>
+        </div>
+      </div>
+
+      <!-- Estado de la cuenta -->
+      <div class="id-status" [ngClass]="{
+        'status-activo':   perfilCompleto()?.estado_usuario === 'ACTIVO',
+        'status-inactivo': perfilCompleto()?.estado_usuario === 'INACTIVO',
+        'status-bloqueado':perfilCompleto()?.estado_usuario === 'BLOQUEADO'
+      }">
+        <span class="status-dot"></span>
+        Cuenta {{ perfilCompleto()?.estado_usuario | titlecase }}
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: tabs de edición -->
+    <div class="edit-col">
+
+      <!-- Tabs de navegación -->
+      <div class="tabs">
+        <button class="tab-btn" [class.active]="tabActiva() === 'info'" (click)="cambiarTab('info')">
+          <i class="bx bxs-user"></i> Información Personal
+        </button>
+        <button class="tab-btn" [class.active]="tabActiva() === 'security'" (click)="cambiarTab('security')">
+          <i class="bx bx-shield-quarter"></i> Seguridad
+        </button>
+      </div>
+
+      <!-- ═══ TAB: Información Personal ═══ -->
+      <div class="card tab-panel" *ngIf="tabActiva() === 'info'">
+        <div class="panel-header">
+          <h3><i class="bx bxs-edit"></i> Editar Información</h3>
+          <p>Actualiza tu nombre visible en el sistema.</p>
+        </div>
+
+        <form [formGroup]="infoForm" (ngSubmit)="guardarInfo()">
+          <div class="form-row">
+            <div class="field">
+              <label>Nombre Completo</label>
+              <div class="field-input" [class.invalid]="infoForm.get('nombre_completo')?.touched && infoForm.get('nombre_completo')?.invalid">
+                <i class="bx bx-user field-icon"></i>
+                <input type="text" formControlName="nombre_completo" placeholder="Tu nombre completo">
+              </div>
+              <small class="field-error" *ngIf="infoForm.get('nombre_completo')?.touched && infoForm.get('nombre_completo')?.invalid">
+                El nombre es obligatorio (mín. 3 caracteres).
+              </small>
+            </div>
+          </div>
+
+          <!-- Campos de solo lectura (informativos) -->
+          <div class="form-row two-cols">
+            <div class="field">
+              <label>Usuario</label>
+              <div class="field-input readonly">
+                <i class="bx bx-at field-icon"></i>
+                <input type="text" [value]="perfilCompleto()?.username ?? sesion()?.username" readonly>
+              </div>
+              <small class="field-hint">El nombre de usuario no se puede cambiar.</small>
+            </div>
+            <div class="field">
+              <label>Correo</label>
+              <div class="field-input readonly">
+                <i class="bx bx-envelope field-icon"></i>
+                <input type="email" [value]="perfilCompleto()?.email ?? ''" readonly>
+              </div>
+              <small class="field-hint">Contacta al administrador para cambiar el correo.</small>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <button type="submit" class="btn-primary" [disabled]="infoForm.invalid || guardandoInfo()">
+              <i class="bx bx-save" *ngIf="!guardandoInfo()"></i>
+              <div class="btn-spinner" *ngIf="guardandoInfo()"></div>
+              {{ guardandoInfo() ? 'Guardando...' : 'Guardar Cambios' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ═══ TAB: Seguridad ═══ -->
+      <div class="card tab-panel" *ngIf="tabActiva() === 'security'">
+        <div class="panel-header">
+          <h3><i class="bx bx-shield-quarter"></i> Configuración de Seguridad</h3>
+          <p>Gestiona la autenticación de dos factores y cambia tu contraseña.</p>
+        </div>
+
+        <!-- SECCIÓN: 2FA -->
+        <h4 class="section-title" style="margin-top: 1rem; margin-bottom: 1rem; color: var(--text-color);">Autenticación de Dos Factores (2FA)</h4>
+        
+        <form [formGroup]="twoFactorForm" (ngSubmit)="guardar2FA()">
+          <div class="toggle-group" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+            <label class="switch">
+              <input type="checkbox" formControlName="usa_2fa">
+              <span class="slider round"></span>
+            </label>
+            <span>Requerir código OTP al iniciar sesión</span>
+          </div>
+
+          <!-- Contraseña actual para validar 2FA -->
+          <div class="field" style="margin-bottom: 16px;">
+            <label>Contraseña Actual (Requerida para guardar)</label>
+            <div class="field-input" [class.invalid]="twoFactorForm.get('contrasena_actual')?.touched && twoFactorForm.get('contrasena_actual')?.invalid">
+              <i class="bx bx-lock field-icon"></i>
+              <input [type]="mostrarPass() ? 'text' : 'password'" formControlName="contrasena_actual" placeholder="Tu contraseña actual">
+            </div>
+          </div>
+
+          <div class="panel-footer" style="padding-bottom: 2rem; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem;">
+            <button type="submit" class="btn-primary" [disabled]="twoFactorForm.invalid || guardando2FA()">
+              <i class="bx bx-save" *ngIf="!guardando2FA()"></i>
+              <div class="btn-spinner" *ngIf="guardando2FA()"></div>
+              {{ guardando2FA() ? 'Guardando...' : 'Guardar Preferencias' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- SECCIÓN: Cambiar Contraseña -->
+        <h4 class="section-title" style="margin-bottom: 1rem; color: var(--text-color);">Cambiar Contraseña</h4>
+
+        <form [formGroup]="passForm" (ngSubmit)="cambiarPassword()">
+          <!-- Contraseña actual -->
+          <div class="field" style="margin-bottom: 16px;">
+            <label>Contraseña Actual</label>
+            <div class="field-input" [class.invalid]="passForm.get('contrasena_actual')?.touched && passForm.get('contrasena_actual')?.invalid">
+              <i class="bx bx-lock field-icon"></i>
+              <input [type]="mostrarPass() ? 'text' : 'password'" formControlName="contrasena_actual" placeholder="Tu contraseña actual">
+            </div>
+          </div>
+
+          <div class="divider-line"></div>
+
+          <!-- Nueva contraseña -->
+          <div class="field" style="margin-bottom: 16px; margin-top: 16px;">
+            <label>Nueva Contraseña</label>
+            <div class="field-input" [class.invalid]="passForm.get('nueva_contrasena')?.touched && passForm.get('nueva_contrasena')?.invalid">
+              <i class="bx bx-lock-alt field-icon"></i>
+              <input [type]="mostrarPass() ? 'text' : 'password'" formControlName="nueva_contrasena" placeholder="Mínimo 8 caracteres">
+              <button type="button" class="toggle-btn" (click)="togglePass()">
+                <i class="bx" [ngClass]="mostrarPass() ? 'bx-hide' : 'bx-show'"></i>
+              </button>
+            </div>
+            <small class="field-error" *ngIf="passForm.get('nueva_contrasena')?.touched && passForm.get('nueva_contrasena')?.invalid">
+              Mínimo 8 caracteres.
+            </small>
+          </div>
+
+          <!-- Confirmar nueva contraseña -->
+          <div class="field">
+            <label>Confirmar Nueva Contraseña</label>
+            <div class="field-input" [class.invalid]="passForm.errors?.['mismatch'] && passForm.get('confirmar_contrasena')?.touched">
+              <i class="bx bx-check-shield field-icon"></i>
+              <input [type]="mostrarPass() ? 'text' : 'password'" formControlName="confirmar_contrasena" placeholder="Repite tu nueva contraseña">
+            </div>
+            <small class="field-error" *ngIf="passForm.errors?.['mismatch'] && passForm.get('confirmar_contrasena')?.touched">
+              Las contraseñas no coinciden.
+            </small>
+          </div>
+
+          <div class="panel-footer">
+            <button type="submit" class="btn-primary danger" [disabled]="passForm.invalid || guardandoPass()">
+              <i class="bx bx-shield-alt-2" *ngIf="!guardandoPass()"></i>
+              <div class="btn-spinner" *ngIf="guardandoPass()"></div>
+              {{ guardandoPass() ? 'Actualizando...' : 'Actualizar Contraseña' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div><!-- /edit-col -->
+  </div><!-- /profile-layout -->
+</div>
+@if(dialogo();as dialog){<app-action-dialog [title]="dialog.title" [message]="dialog.message" [type]="dialog.type" [confirmText]="dialog.confirmText" [cancelText]="dialog.cancelText" [loading]="procesandoDialogo()" (accepted)="aceptarDialogo()" (cancelled)="cerrarDialogo()" />}

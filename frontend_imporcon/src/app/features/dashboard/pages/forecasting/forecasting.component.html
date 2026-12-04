@@ -1,0 +1,63 @@
+<main class="forecasting-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Análisis predictivo</span>
+      <h1>Planificación de compras</h1>
+      <p>Proyecta demanda, contrasta existencias y prepara una recomendación editable. Ninguna compra se confirma automáticamente.</p>
+    </div>
+    <span class="model-note"><i class="bx bx-calendar-check"></i> Festividades detectadas automáticamente</span>
+  </header>
+
+  @if (error()) { <div class="message error"><i class="bx bx-error-circle"></i><span>{{ error() }}</span><button type="button" (click)="error.set('')">×</button></div> }
+  @if (exito()) { <div class="message success"><i class="bx bx-check-circle"></i><span>{{ exito() }}</span></div> }
+
+  <section class="configuration-card">
+    <div class="section-heading"><div><span>1</span><h2>Parámetros del análisis</h2></div><p>El modelo usa el calendario comercial configurado; no debe seleccionar festividades.</p></div>
+    <div class="form-grid">
+      <label><span>Fecha estimada de llegada</span><input type="date" [(ngModel)]="fechaEstimadaLlegada" (change)="invalidarGuardado(true)"></label>
+      <label><span>Semanas de cobertura</span><input type="number" min="1" max="26" [(ngModel)]="semanasCobertura" (change)="invalidarGuardado(true)"></label>
+      <label><span>Escenario de visualización</span><select [(ngModel)]="escenario" (change)="invalidarGuardado()"><option value="esperado">Esperado</option><option value="optimista">Optimista</option><option value="conservador">Conservador</option></select><small>Solo cambia la demanda mostrada; la necesidad de compra utiliza el pronóstico esperado.</small></label>
+    </div>
+    <div class="family-heading"><strong>Familias predictivas</strong><button type="button" (click)="seleccionarTodas()">{{ familiasSeleccionadas().size === familias().length ? 'Quitar todas' : 'Seleccionar todas' }}</button></div>
+    <div class="family-grid">
+      @for (familia of familias(); track familia.codigo) {
+        <button type="button" class="family-option" [class.selected]="familiasSeleccionadas().has(familia.codigo)" (click)="alternarFamilia(familia.codigo)">
+          <i class="bx" [class.bx-check-circle]="familiasSeleccionadas().has(familia.codigo)" [class.bx-circle]="!familiasSeleccionadas().has(familia.codigo)"></i><span><strong>{{ familia.nombre }}</strong><small>{{ familia.codigo }}</small></span>
+        </button>
+      } @empty { <p class="empty-inline">No se encontraron familias predictivas activas.</p> }
+    </div>
+    <div class="primary-actions"><button class="btn primary" type="button" [disabled]="cargando()" (click)="generarAnalisis()"><i class="bx bx-line-chart"></i>{{ cargando() ? 'Analizando…' : 'Generar análisis' }}</button></div>
+  </section>
+
+  @if (resultado(); as analisis) {
+    <section class="results-section">
+      <div class="section-heading"><div><span>2</span><h2>Recomendaciones por familia</h2></div><p>Cobertura desde {{ analisis.fecha_inicio_cobertura | date:'dd/MM/yyyy' }} durante {{ analisis.semanas_cobertura }} semanas.</p></div>
+      @for (familia of analisis.recomendaciones; track familia.familia) {
+        <article class="family-result">
+          <div class="result-title"><div><h3>{{ familia.familia }}</h3><span class="status" [attr.data-state]="familia.estado_calculo">{{ estadoTexto(familia.estado_calculo) }}</span><span class="model-status" [attr.data-model-state]="familia.estado_modelo">Modelo: {{ estadoModeloTexto(familia.estado_modelo) }}</span>@if (metricasModelo(familia.familia); as metricas) { <span class="model-metrics">WAPE {{ metricas.wape | number:'1.1-1' }} % · Sesgo {{ metricas.sesgo | number:'1.1-1' }} %</span> }</div><strong>{{ familia.necesidad_recomendada_base === null ? '—' : (familia.necesidad_recomendada_base | number) }} <small>piezas recomendadas</small></strong></div>
+          <div class="metrics">
+            <div><span>Demanda hasta llegada</span><strong>{{ familia.demanda_hasta_llegada | number }}</strong></div><div><span>Demanda durante cobertura ({{ analisis.semanas_cobertura }} sem.) · {{ escenarioTexto() }}</span><strong>{{ demandaEscenario(familia) | number }}</strong></div><div><span>Stock físico</span><strong>{{ familia.stock_fisico === null ? 'Sin apertura' : (familia.stock_fisico | number) }}</strong></div><div><span>Reservado</span><strong>{{ familia.cantidad_reservada | number }}</strong></div><div><span>Stock mínimo</span><strong>{{ familia.stock_minimo | number }}</strong></div>@if (familia.stock_proyectado_llegada !== null && familia.stock_proyectado_llegada < 0) {<div><span>Posible demanda no atendida antes de llegada</span><strong>{{ -familia.stock_proyectado_llegada | number }}</strong></div>} @else {<div><span>Stock disponible al llegar</span><strong>{{ familia.stock_proyectado_llegada === null ? '—' : (familia.stock_proyectado_llegada | number) }}</strong></div>}
+          </div>
+          @if (advertenciasVisibles(familia).length) { <div class="warnings">@for (advertencia of advertenciasVisibles(familia); track advertencia) { <span><i class="bx bx-info-circle"></i>{{ advertencia }}</span> }</div> }
+          @if (familia.productos.length) {
+            <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Historial comparable</th><th>Participación</th><th>Cantidad recomendada (piezas)</th></tr></thead><tbody>
+              @for (producto of familia.productos; track producto.producto_id) {
+                <tr><td><strong>{{ producto.nombre }}</strong><small>{{ producto.codigo_interno }} @if(producto.producto_nuevo_sin_historial){ · Nuevo sin historial}</small></td><td>{{ producto.ventas_comparables | number }} piezas</td><td><div class="percent-input"><input type="number" min="0" max="100" step="0.0001" [ngModel]="participaciones()[producto.producto_id]" (ngModelChange)="marcarManual(familia.familia, producto.producto_id, $event)"><span>%</span></div></td><td><strong>{{ producto.cantidad_objetivo_base === null ? 'Pendiente' : (producto.cantidad_objetivo_base | number) }}</strong>@if (producto.cantidad_objetivo_base !== null) {<small>piezas para comprar</small>}</td></tr>
+              }
+            </tbody></table></div>
+            <div class="distribution-footer"><span>Suma actual: <strong [class.invalid]="!distribucionValida(familia)">{{ sumaFamilia(familia) | number:'1.0-4' }} %</strong></span><button class="btn secondary" type="button" [disabled]="cargando()" (click)="aplicarDistribucion(familia)">Aplicar distribución manual</button></div>
+          }
+        </article>
+      }
+    </section>
+
+    <section class="final-actions">
+      <div><span>3</span><div><h2>Guardar y preparar pedido</h2><p>Primero conserve la recomendación; luego puede crear un pedido editable en Abastecimiento.</p></div></div>
+      <div class="agent-action"><label><span>Agente de compra para el borrador</span><select [(ngModel)]="agenteCompraId"><option [ngValue]="null">Seleccione un agente</option>@for (agente of agentes(); track agente.id_agente) { <option [ngValue]="agente.id_agente">{{ agente.nombre }}{{ agente.empresa ? ' · ' + agente.empresa : '' }}</option> }</select></label></div>
+      <div class="action-buttons"><button class="btn secondary" type="button" [disabled]="guardando()" (click)="guardarPlanificacion()"><i class="bx bx-save"></i>{{ guardando() ? 'Guardando…' : 'Guardar planificación' }}</button><button class="btn primary" type="button" [disabled]="!planificacion() || creandoPedido()" (click)="crearBorradorPedido()"><i class="bx bx-package"></i>{{ creandoPedido() ? 'Creando…' : 'Crear borrador de pedido' }}</button></div>
+      @if (planificacion()) { <small class="saved-reference">Planificación #{{ planificacion()!.id_planificacion }} guardada. El doble clic no duplicará el pedido.</small> }
+    </section>
+  } @else {
+    <section class="empty-state"><i class="bx bx-line-chart-down"></i><h2>Aún no se generó un análisis</h2><p>Seleccione una fecha, cobertura y al menos una familia. Si todavía no existen productos clasificados, el sistema lo indicará sin inventar existencias.</p></section>
+  }
+</main>

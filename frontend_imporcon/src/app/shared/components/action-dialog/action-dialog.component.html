@@ -1,0 +1,53 @@
+<div class="dialog-backdrop" (click)="!loading && cancelled.emit()">
+  <section
+    class="dialog-panel"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="'action-dialog-title'"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="dialog-icon" [ngClass]="type">
+      <i class="bx" [ngClass]="iconClass"></i>
+    </div>
+
+    <h3 id="action-dialog-title">{{ title }}</h3>
+    <p>{{ message }}</p>
+
+    <label *ngIf="inputLabel" class="dialog-field">
+      <span>{{ inputLabel }}</span>
+      <input
+        [(ngModel)]="inputValue"
+        [type]="inputType"
+        [placeholder]="inputPlaceholder"
+        [required]="inputRequired"
+        [min]="inputType === 'number' ? 0 : null"
+        [disabled]="loading"
+      >
+    </label>
+
+    <div class="dialog-actions">
+      <button
+        *ngIf="type === 'confirm'"
+        type="button"
+        class="btn-cancel"
+        [disabled]="loading"
+        (click)="cancelled.emit()"
+      >
+        {{ cancelText }}
+      </button>
+      <button
+        type="button"
+        class="btn-confirm"
+        [class.danger]="type === 'error'"
+        [disabled]="loading || (inputRequired && !inputValue.trim())"
+        (click)="accept()"
+      >
+        <span *ngIf="!loading">{{ confirmText }}</span>
+        <span *ngIf="loading" class="loading-label">
+          <span class="spinner"></span>
+          Procesando...
+        </span>
+      </button>
+    </div>
+  </section>
+</div>

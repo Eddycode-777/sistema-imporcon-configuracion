@@ -1,0 +1,31 @@
+from apps.catalog.infrastructure.models import (
+    ModeloCategoria,
+    ModeloEtiqueta,
+    ModeloPresentacion,
+    ModeloProducto,
+    ModeloProductoEtiqueta,
+    ModeloProductoFoto,
+    ModeloCodigoPresentacion,
+    ModeloEmisionEtiqueta,
+    ModeloCatalogacionLinea,
+    ModeloVinculoCatalogoDetalle,
+    ModeloDistribucionIncidenciaCatalogo,
+    ModeloIngresoCatalogo,
+    ModeloHistorialCatalogacion,
+)
+
+__all__ = [
+    "ModeloCategoria",
+    "ModeloEtiqueta",
+    "ModeloPresentacion",
+    "ModeloProducto",
+    "ModeloProductoEtiqueta",
+    "ModeloProductoFoto",
+    "ModeloCodigoPresentacion",
+    "ModeloEmisionEtiqueta",
+    "ModeloCatalogacionLinea",
+    "ModeloVinculoCatalogoDetalle",
+    "ModeloDistribucionIncidenciaCatalogo",
+    "ModeloIngresoCatalogo",
+    "ModeloHistorialCatalogacion",
+]

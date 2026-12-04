@@ -1,0 +1,193 @@
+<header class="page-head">
+  <div><h1>Abastecimiento</h1><p>Prepara pedidos y coordina cotizaciones con tus agentes de compra.</p></div>
+  <button class="primary" type="button" (click)="mostrarFormulario = !mostrarFormulario">
+    <i class="bx bx-plus" aria-hidden="true"></i> Nuevo {{ seccion() === 'pedidos' ? 'pedido' : seccion() === 'agentes' ? 'agente' : 'proveedor' }}
+  </button>
+</header>
+
+<section class="summary-cards" aria-label="Resumen de pedidos">
+  <article class="summary-card planning">
+    <div class="summary-copy">
+      <strong>{{ enPreparacion() }}</strong>
+      <span>Planificando</span>
+      <p>Pedidos por preparar</p>
+    </div>
+    <i class="bx bx-edit-alt" aria-hidden="true"></i>
+  </article>
+  <article class="summary-card management">
+    <div class="summary-copy">
+      <strong>{{ enGestion() }}</strong>
+      <span>En gestión</span>
+      <p>Cotizaciones por coordinar</p>
+    </div>
+    <i class="bx bx-transfer-alt" aria-hidden="true"></i>
+  </article>
+  <article class="summary-card confirmed">
+    <div class="summary-copy">
+      <strong>{{ confirmados() }}</strong>
+      <span>Confirmados</span>
+      <p>Conciliación y mermas</p>
+    </div>
+    <i class="bx bx-check-circle" aria-hidden="true"></i>
+  </article>
+</section>
+
+<nav class="section-tabs" aria-label="Secciones de abastecimiento">
+  <button [class.active]="seccion() === 'pedidos'" (click)="seleccionar('pedidos')">Pedidos</button>
+  <button [class.active]="seccion() === 'agentes'" (click)="seleccionar('agentes')">Agentes</button>
+  <button [class.active]="seccion() === 'proveedores'" (click)="seleccionar('proveedores')">Proveedores</button>
+</nav>
+
+<div class="toast-stack" aria-live="polite" aria-atomic="true">
+  @if (error()) {
+    <div class="toast error" role="alert">
+      <i class="bx bx-error-circle" aria-hidden="true"></i>
+      <span>{{ error() }}</span>
+      <button type="button" aria-label="Cerrar mensaje de error" (click)="error.set('')"><i class="bx bx-x" aria-hidden="true"></i></button>
+    </div>
+  }
+  @if (exito()) {
+    <div class="toast success" role="status">
+      <i class="bx bx-check-circle" aria-hidden="true"></i>
+      <span>{{ exito() }}</span>
+      <button type="button" aria-label="Cerrar mensaje de éxito" (click)="exito.set('')"><i class="bx bx-x" aria-hidden="true"></i></button>
+    </div>
+  }
+</div>
+
+@if (mostrarFormulario) {
+  <div class="modal-backdrop" (click)="mostrarFormulario=false">
+  <section
+    class="editor modal-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="supply-modal-title"
+    [attr.data-section]="seccion()"
+    tabindex="-1"
+    (click)="$event.stopPropagation()"
+    (keydown.escape)="mostrarFormulario=false">
+    <button class="modal-close" type="button" aria-label="Cerrar formulario" (click)="mostrarFormulario=false"><i class="bx bx-x" aria-hidden="true"></i></button>
+    @if (seccion() === 'pedidos') {
+      <div class="editor-title">
+        <span class="editor-icon"><i class="bx bx-package" aria-hidden="true"></i></span>
+        <div><h2 id="supply-modal-title">Nuevo pedido</h2><p>Puede comenzar vacío y completarse gradualmente.</p></div>
+      </div>
+      <div class="form-grid pedido-form">
+        <label><span>Agente de compra *</span><select autofocus [(ngModel)]="nuevoPedido.agente_compra_id"><option [ngValue]="0">Seleccionar agente</option>@for (a of agentes(); track a.id_agente) { <option [ngValue]="a.id_agente">{{ a.nombre }}{{ a.empresa ? ' · ' + a.empresa : '' }}</option> }</select></label>
+        <label><span>Nota de destino</span><input [(ngModel)]="nuevoPedido.nota_destino" placeholder="Ej. Viaje de octubre"></label>
+      </div>
+      <div class="editor-actions"><button class="quiet" (click)="mostrarFormulario=false">Cancelar</button><button class="primary" [disabled]="guardando()" (click)="crearPedido()">{{ guardando() ? 'Guardando…' : 'Crear pedido' }}</button></div>
+    } @else if (seccion() === 'agentes') {
+      <div class="editor-title">
+        <span class="editor-icon"><i class="bx bx-user" aria-hidden="true"></i></span>
+        <div><h2 id="supply-modal-title">Nuevo agente</h2><p>Contacto intermediario para pedidos y cotizaciones.</p></div>
+      </div>
+      <div class="form-grid agent-form"><label><span>Nombre *</span><input autofocus [(ngModel)]="nuevoAgente.nombre"></label><label><span>Empresa</span><input [(ngModel)]="nuevoAgente.empresa"></label><label><span>WeChat / teléfono</span><input [(ngModel)]="nuevoAgente.telefono_wechat"></label><label><span>Email</span><input type="email" [(ngModel)]="nuevoAgente.email"></label></div>
+      <div class="editor-actions"><button class="quiet" (click)="mostrarFormulario=false">Cancelar</button><button class="primary" [disabled]="guardando()" (click)="crearAgente()">Guardar agente</button></div>
+    } @else {
+      <div class="editor-title">
+        <span class="editor-icon"><i class="bx bx-store" aria-hidden="true"></i></span>
+        <div><h2 id="supply-modal-title">Nuevo proveedor</h2><p>El alta siempre es manual; importar archivos nunca crea proveedores.</p></div>
+      </div>
+      <div class="form-grid provider-form"><label><span>Código de tienda *</span><input autofocus [(ngModel)]="nuevoProveedor.codigo_tienda" placeholder="Shop N°"></label><label><span>Nombre</span><input [(ngModel)]="nuevoProveedor.nombre"></label><label><span>Teléfono</span><input [(ngModel)]="nuevoProveedor.telefono"></label><label><span>Línea de producto</span><input [(ngModel)]="nuevoProveedor.linea_producto"></label><label><span>Agente relacionado</span><select [(ngModel)]="nuevoProveedor.agente_compra_id"><option [ngValue]="null">Sin asignar</option>@for (a of agentes(); track a.id_agente) { <option [ngValue]="a.id_agente">{{ a.nombre }}</option> }</select></label></div>
+      <div class="editor-actions"><button class="quiet" (click)="mostrarFormulario=false">Cancelar</button><button class="primary" [disabled]="guardando()" (click)="crearProveedor()">Guardar proveedor</button></div>
+    }
+  </section>
+  </div>
+}
+
+@if (dialogo(); as dialog) {
+  <app-action-dialog
+    [title]="dialog.titulo"
+    [message]="dialog.mensaje"
+    [type]="dialog.tipo"
+    confirmText="Aceptar"
+    (accepted)="dialogo.set(null)"
+    (cancelled)="dialogo.set(null)"
+  />
+}
+
+@if (seccion() === 'pedidos') {
+  <section class="orders-card">
+    <div class="table-heading"><h2>Pedidos de compra</h2></div>
+    <div class="toolbar">
+      <label class="search"><i class="bx bx-search"></i><input aria-label="Buscar pedidos" placeholder="Buscar por descripción o agente" [value]="filtro()" (input)="actualizarBusqueda($event)"></label>
+      <div class="filters">
+        <select aria-label="Filtrar por estado" [value]="estado()" (change)="actualizarEstado($event)"><option value="">Todos los estados</option><option value="en_preparacion">Planificando</option><option value="en_gestion_con_agente">En Gestión</option><option value="confirmado">Confirmado</option><option value="cancelado">Cancelado</option></select>
+        <label>Desde<input type="date" [value]="fechaDesde()" (change)="actualizarFecha('desde', $event)"></label>
+        <label>Hasta<input type="date" [value]="fechaHasta()" (change)="actualizarFecha('hasta', $event)"></label>
+        @if(filtro() || estado() || fechaDesde() || fechaHasta()){<button type="button" class="clear-filters" (click)="limpiarFiltros()">Limpiar</button>}
+      </div>
+    </div>
+  @if (cargando()) { <div class="skeleton-list" aria-label="Cargando pedidos">@for (_ of [1,2,3]; track $index) { <div></div> }</div> }
+    @else if (!pedidosFiltrados().length) { <div class="empty"><i class="bx bx-package"></i><h2>No hay pedidos para mostrar</h2><p>Crea un pedido o cambia los filtros actuales.</p></div> }
+    @else {
+      <div class="table-wrap"><table class="orders-table"><colgroup><col class="col-order"><col class="col-agent"><col class="col-status"><col class="col-products"><col class="col-date"><col class="col-action"></colgroup><thead><tr><th>Pedido</th><th>Agente</th><th>Estado</th><th>Productos</th><th>Creado</th><th aria-label="Acciones"></th></tr></thead><tbody>@for (p of pedidosPagina(); track p.id_pedido) { <tr><td class="order-cell"><strong>{{ p.numero_pedido }}</strong><small>{{ p.nota_destino || 'Sin descripción' }}</small></td><td class="truncate-cell" [title]="nombreAgente(p.agente_compra_id)">{{ nombreAgente(p.agente_compra_id) }}</td><td><span class="status" [attr.data-status]="p.estado">{{ etiquetaEstado(p.estado) }}</span></td><td class="products-count">{{ p.total_productos }}</td><td class="date-cell">{{ p.fecha_creacion | date:'dd MMM y' }}</td><td class="action-cell"><a class="open-order" [routerLink]="['pedidos', p.id_pedido]" [attr.aria-label]="'Ver '+p.numero_pedido" title="Ver pedido"><i class="bx bx-chevron-right" aria-hidden="true"></i></a></td></tr> }</tbody></table></div>
+      <nav class="pagination" aria-label="Paginación de pedidos"><span>Mostrando {{ primerRegistroPagina() }}–{{ ultimoRegistroPagina() }} de {{ pedidosFiltrados().length }} pedidos</span><div><button type="button" class="page-direction" (click)="irPagina(paginaActual()-1)" [disabled]="paginaActual()===1"><i class="bx bx-chevron-left" aria-hidden="true"></i>Anterior</button><span class="page-current">Página {{ paginaActual() }} de {{ totalPaginas() }}</span><button type="button" class="page-direction" (click)="irPagina(paginaActual()+1)" [disabled]="paginaActual()===totalPaginas()">Siguiente<i class="bx bx-chevron-right" aria-hidden="true"></i></button></div></nav>
+    }
+  </section>
+} @else if (seccion() === 'agentes') {
+  <section class="directory-card">
+    <div class="table-heading"><h2>Agentes de compra</h2><span>{{ agentesFiltrados().length }} registros</span></div>
+    <div class="directory-toolbar"><label class="search"><i class="bx bx-search"></i><input aria-label="Buscar agentes" placeholder="Buscar agente, empresa o contacto" [value]="busquedaAgentes()" (input)="actualizarBusquedaAgentes($event)"></label></div>
+    @if (agentesFiltrados().length) {
+      <div class="table-wrap">
+        <table class="directory-table">
+          <thead>
+            <tr>
+              <th>Agente</th>
+              <th>Empresa</th>
+              <th>WeChat / teléfono</th>
+              <th>Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of agentesPagina(); track a.id_agente) {
+              <tr>
+                <td><strong class="primary-cell">{{ a.nombre }}</strong></td>
+                <td>{{ a.empresa || 'Agente independiente' }}</td>
+                <td>{{ a.telefono_wechat || 'No registrado' }}</td>
+                <td>{{ a.email || 'No registrado' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nav class="pagination" aria-label="Paginación de agentes"><span>Mostrando {{ primerAgentePagina() }}–{{ ultimoAgentePagina() }} de {{ agentesFiltrados().length }} agentes</span><div><button type="button" class="page-direction" (click)="irPaginaAgentes(paginaAgentes()-1)" [disabled]="paginaAgentes()===1"><i class="bx bx-chevron-left" aria-hidden="true"></i>Anterior</button><span class="page-current">Página {{ paginaAgentes() }} de {{ totalPaginasAgentes() }}</span><button type="button" class="page-direction" (click)="irPaginaAgentes(paginaAgentes()+1)" [disabled]="paginaAgentes()===totalPaginasAgentes()">Siguiente<i class="bx bx-chevron-right" aria-hidden="true"></i></button></div></nav>
+    } @else {
+      <div class="empty"><h2>No hay agentes para mostrar</h2><p>Registra un agente o cambia la búsqueda actual.</p></div>
+    }
+  </section>
+} @else {
+  <section class="directory-card">
+    <div class="table-heading"><h2>Proveedores registrados</h2><span>{{ proveedoresFiltrados().length }} registros</span></div>
+    <div class="directory-toolbar"><label class="search"><i class="bx bx-search"></i><input aria-label="Buscar proveedores" placeholder="Buscar código, nombre, línea o agente" [value]="busquedaProveedores()" (input)="actualizarBusquedaProveedores($event)"></label></div>
+    @if (proveedoresFiltrados().length) {
+      <div class="table-wrap">
+        <table class="directory-table">
+          <thead>
+            <tr>
+              <th>Código de tienda</th>
+              <th>Nombre comercial</th>
+              <th>Línea de producto</th>
+              <th>Agente relacionado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of proveedoresPagina(); track p.id_proveedor) {
+              <tr>
+                <td><strong class="primary-cell">{{ p.codigo_tienda }}</strong></td>
+                <td>{{ p.nombre || 'Sin nombre comercial' }}</td>
+                <td>{{ p.linea_producto || 'No indicada' }}</td>
+                <td>{{ nombreAgente(p.agente_compra_id) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nav class="pagination" aria-label="Paginación de proveedores"><span>Mostrando {{ primerProveedorPagina() }}–{{ ultimoProveedorPagina() }} de {{ proveedoresFiltrados().length }} proveedores</span><div><button type="button" class="page-direction" (click)="irPaginaProveedores(paginaProveedores()-1)" [disabled]="paginaProveedores()===1"><i class="bx bx-chevron-left" aria-hidden="true"></i>Anterior</button><span class="page-current">Página {{ paginaProveedores() }} de {{ totalPaginasProveedores() }}</span><button type="button" class="page-direction" (click)="irPaginaProveedores(paginaProveedores()+1)" [disabled]="paginaProveedores()===totalPaginasProveedores()">Siguiente<i class="bx bx-chevron-right" aria-hidden="true"></i></button></div></nav>
+    } @else {
+      <div class="empty"><h2>No hay proveedores para mostrar</h2><p>Registra un proveedor o cambia la búsqueda actual.</p></div>
+    }
+  </section>
+}

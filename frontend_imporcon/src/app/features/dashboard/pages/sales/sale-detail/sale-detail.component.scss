@@ -1,0 +1,17 @@
+@use '../sales-shared';
+
+.product-table {
+  min-width: 34rem;
+}
+
+.plan-table {
+  min-width: 41rem;
+}
+
+.product-table th,
+.product-table td,
+.plan-table th,
+.plan-table td {
+  padding: 0.55rem 0.65rem;
+  font-size: 0.67rem;
+}

@@ -1,0 +1,85 @@
+<div class="placeholder-page">
+  <div class="ph-card {{ meta.color }}">
+
+    <!-- Orbs decorativos -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Ícono principal -->
+    <div class="ph-icon-wrap">
+      <div class="ph-icon">
+        <i class="bx {{ meta.icono }}"></i>
+      </div>
+    </div>
+
+    <!-- Textos -->
+    <h2 class="ph-title">{{ meta.label }}</h2>
+    <p class="ph-desc">{{ meta.desc }}</p>
+
+    <!-- Badge "En desarrollo" -->
+    <div class="ph-badge">
+      <span class="badge-dot"></span>
+      <span>Módulo en desarrollo</span>
+    </div>
+
+    <!-- Pasos / features que vendrán -->
+    <div class="ph-features">
+      <p class="features-label">Este módulo incluirá:</p>
+      <ul class="features-list">
+        @switch (meta.label) {
+          @case ('Usuarios') {
+            <li><i class="bx bx-check"></i> Crear y editar usuarios</li>
+            <li><i class="bx bx-check"></i> Asignar roles y permisos</li>
+            <li><i class="bx bx-check"></i> Activar / desactivar cuentas</li>
+          }
+          @case ('Productos y Catálogo') {
+            <li><i class="bx bx-check"></i> Gestión de productos y variantes</li>
+            <li><i class="bx bx-check"></i> Códigos de barras y precios</li>
+            <li><i class="bx bx-check"></i> Categorías y etiquetas</li>
+          }
+          @case ('Importaciones') {
+            <li><i class="bx bx-check"></i> Órdenes de compra a proveedores</li>
+            <li><i class="bx bx-check"></i> Seguimiento de contenedores</li>
+            <li><i class="bx bx-check"></i> Cotizaciones y documentos</li>
+          }
+          @case ('Inventario') {
+            <li><i class="bx bx-check"></i> Stock por ubicación</li>
+            <li><i class="bx bx-check"></i> Entradas y salidas</li>
+            <li><i class="bx bx-check"></i> Trazabilidad de movimientos</li>
+          }
+          @case ('Ventas y Despachos') {
+            <li><i class="bx bx-check"></i> Registro de ventas y pedidos</li>
+            <li><i class="bx bx-check"></i> Gestión de pagos</li>
+            <li><i class="bx bx-check"></i> Notas de venta y comprobantes</li>
+          }
+          @case ('Clientes') {
+            <li><i class="bx bx-check"></i> Registro y perfil de clientes</li>
+            <li><i class="bx bx-check"></i> Créditos y saldos pendientes</li>
+            <li><i class="bx bx-check"></i> Historial de compras</li>
+          }
+          @case ('Reportes') {
+            <li><i class="bx bx-check"></i> Reportes de ventas e inventario</li>
+            <li><i class="bx bx-check"></i> Exportar a PDF y Excel</li>
+            <li><i class="bx bx-check"></i> Filtros por fecha y categoría</li>
+          }
+          @case ('Análisis Predictivo') {
+            <li><i class="bx bx-check"></i> Tendencias de demanda</li>
+            <li><i class="bx bx-check"></i> Recomendaciones de reabastecimiento</li>
+            <li><i class="bx bx-check"></i> Proyecciones de ventas con IA</li>
+          }
+          @case ('Configuración') {
+            <li><i class="bx bx-check"></i> Parámetros del sistema</li>
+            <li><i class="bx bx-check"></i> Alertas de stock mínimo</li>
+            <li><i class="bx bx-check"></i> Política de seguridad</li>
+          }
+          @default {
+            <li><i class="bx bx-check"></i> Funcionalidades operativas</li>
+            <li><i class="bx bx-check"></i> Reportes específicos</li>
+            <li><i class="bx bx-check"></i> Integración con otros módulos</li>
+          }
+        }
+      </ul>
+    </div>
+
+  </div>
+</div>

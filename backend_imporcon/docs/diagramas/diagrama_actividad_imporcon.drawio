@@ -1,0 +1,265 @@
+<mxfile host="Electron" agent="Codex">
+  <diagram id="actividad-ventas-imporcon" name="Venta y preparación de pedidos">
+    <mxGraphModel dx="2281" dy="1386" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2300" pageHeight="1900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="titulo" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#000000;" value="DIAGRAMA DE ACTIVIDAD — PROCESO DE VENTA Y PREPARACIÓN DE PEDIDOS" vertex="1">
+          <mxGeometry height="40" width="1800" x="250" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitulo" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#555555;" value="Sistema web de control de inventario de IMPORCON S.R.L." vertex="1">
+          <mxGeometry height="25" width="1300" x="500" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_admin" parent="1" style="swimlane;html=1;horizontal=1;startSize=45;rounded=0;collapsible=0;align=center;verticalAlign=middle;fontStyle=1;fontSize=17;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="ADMINISTRADOR" vertex="1">
+          <mxGeometry height="1575" width="440" x="30" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_system" parent="1" style="swimlane;html=1;horizontal=1;startSize=45;rounded=0;collapsible=0;align=center;verticalAlign=middle;fontStyle=1;fontSize=17;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="SISTEMA" vertex="1">
+          <mxGeometry height="1575" width="490" x="470" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="kardex_pedido" parent="lane_system" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Convertir reserva en salida, registrar kardex y actualizar existencias" vertex="1">
+          <mxGeometry height="60" width="320" x="120" y="1310" as="geometry" />
+        </mxCell>
+        <mxCell id="kardex_rapida" parent="lane_system" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Crear venta, registrar salida en kardex y actualizar existencias" vertex="1">
+          <mxGeometry height="60" width="255" x="60" y="475" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_client" parent="1" style="swimlane;html=1;horizontal=1;startSize=45;rounded=0;collapsible=0;align=center;verticalAlign=middle;fontStyle=1;fontSize=17;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="CLIENTE (ACTOR EXTERNO)" vertex="1">
+          <mxGeometry height="1635" width="340" x="960" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="recibir_rapida" parent="lane_client" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Recibir productos" vertex="1">
+          <mxGeometry height="55" width="220" x="60" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="sin_disponibilidad" parent="lane_client" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Recibir aviso de no disponibilidad" vertex="1">
+          <mxGeometry height="55" width="220" x="60" y="495" as="geometry" />
+        </mxCell>
+        <mxCell id="recibir_pedido" parent="lane_client" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Recibir pedido" vertex="1">
+          <mxGeometry height="55" width="220" x="60" y="1312.5" as="geometry" />
+        </mxCell>
+        <mxCell id="solicitar" parent="lane_client" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Solicitar productos" vertex="1">
+          <mxGeometry height="55" width="220" x="60" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="fin_pedido" parent="lane_client" style="ellipse;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=17;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="155" y="1425" as="geometry" />
+        </mxCell>
+        <mxCell id="e33" edge="1" parent="lane_client" source="recibir_pedido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="fin_pedido">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fin_pedido_inner" parent="lane_client" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;fontSize=17;" value="" vertex="1">
+          <mxGeometry height="16" width="16" x="162" y="1432" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_manager" parent="1" style="swimlane;html=1;horizontal=1;startSize=45;rounded=0;collapsible=0;align=center;verticalAlign=middle;fontStyle=1;fontSize=17;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" value="PERSONAL DE ALMACÉN" vertex="1">
+          <mxGeometry height="1635" width="755" x="1300" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="e01" edge="1" parent="1" source="inicio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="solicitar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e02" edge="1" parent="1" source="solicitar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=1;fontSize=17;" target="atender">
+          <mxGeometry relative="1" x="0.1396" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="367.5" />
+              <mxPoint x="720" y="310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e03" edge="1" parent="1" source="atender" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="tipo_venta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e04" edge="1" parent="1" source="tipo_venta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0.5;entryY=0;strokeWidth=1;" target="venta_rapida" value="[Venta rápida]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e05" edge="1" parent="1" source="tipo_venta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=0;strokeWidth=1;" target="pedido" value="[Pedido]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="365" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e06" edge="1" parent="1" source="venta_rapida" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="validar_rapida">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e07" edge="1" parent="1" source="validar_rapida" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="stock_rapida">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e08" edge="1" parent="1" source="stock_rapida" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;strokeWidth=1;" target="informar_falta" value="[No]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="600" />
+              <mxPoint x="450" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e09" edge="1" parent="1" source="stock_rapida" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=1;" target="confirmar_rapida" value="[Sí]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590" y="650" />
+              <mxPoint x="140" y="650" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="confirmar_rapida" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="kardex_rapida">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="kardex_rapida" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="recibir_rapida">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="recibir_rapida" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="fin_rapida">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="informar_falta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeWidth=1;fontSize=17;" target="sin_disponibilidad">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="745" />
+              <mxPoint x="990" y="745" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="sin_disponibilidad" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="fin_sin_stock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="pedido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="reservar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="reservar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="stock_pedido">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="stock_pedido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;strokeWidth=1;" target="informar_falta" value="[No]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="650" />
+              <mxPoint x="450" y="650" />
+              <mxPoint x="450" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="stock_pedido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=1;" target="preparar_jefe" value="[Sí]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="825" y="790" />
+              <mxPoint x="1675" y="790" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="preparar_jefe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;entryX=1;entryY=0.35;strokeWidth=1;fontSize=17;" target="validar_preparacion">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1220" y="1005" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e24" edge="1" parent="1" source="validar_preparacion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="preparacion_correcta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="preparacion_correcta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=0;strokeWidth=1;" target="solicitar_correccion" value="[No]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="1220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e26" edge="1" parent="1" source="solicitar_correccion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=1;fontSize=17;" target="preparar_jefe">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1240" y="1190" />
+              <mxPoint x="1240" y="875" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e27" edge="1" parent="1" source="preparacion_correcta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;fontSize=17;labelBackgroundColor=#FFFFFF;strokeWidth=1;" target="pedido_listo" value="[Sí]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" edge="1" parent="1" source="pedido_listo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="notificar_cliente">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" edge="1" parent="1" source="notificar_cliente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="pagar_pedido">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e30" edge="1" parent="1" source="pagar_pedido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="confirmar_pedido">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e31" edge="1" parent="1" source="confirmar_pedido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="kardex_pedido">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="1535" />
+              <mxPoint x="530" y="1535" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e32" edge="1" parent="1" source="kardex_pedido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;strokeWidth=1;fontSize=17;" target="recibir_pedido">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inicio" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;fontSize=17;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="1117" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="atender" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Atender al cliente y consultar productos" vertex="1">
+          <mxGeometry height="55" width="250" x="125" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="tipo_venta" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="¿Modalidad?" vertex="1">
+          <mxGeometry height="70" width="100" x="200" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="venta_rapida" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Seleccionar cliente, productos y cantidades" vertex="1">
+          <mxGeometry height="60" width="205" x="30" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="validar_rapida" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Validar existencias y calcular total" vertex="1">
+          <mxGeometry height="55" width="190" x="500" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="stock_rapida" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="¿Stock disponible?" vertex="1">
+          <mxGeometry height="75" width="110" x="540" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="confirmar_rapida" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Registrar condición de pago y confirmar venta rápida" vertex="1">
+          <mxGeometry height="75" width="210" x="30" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="fin_rapida" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=17;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="1115" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="fin_rapida_inner" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;fontSize=17;" value="" vertex="1">
+          <mxGeometry height="16" width="16" x="1122" y="957" as="geometry" />
+        </mxCell>
+        <mxCell id="informar_falta" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Informar falta de existencias" vertex="1">
+          <mxGeometry height="55" width="200" x="250" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="fin_sin_stock" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=17;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="1115" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="fin_sin_stock_inner" parent="1" style="ellipse;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;fontSize=17;" value="" vertex="1">
+          <mxGeometry height="16" width="16" x="1122" y="787" as="geometry" />
+        </mxCell>
+        <mxCell id="pedido" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Registrar pedido, fecha de entrega y preparadores" vertex="1">
+          <mxGeometry height="60" width="220" x="245" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="reservar" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Validar y reservar existencias" vertex="1">
+          <mxGeometry height="55" width="200" x="725" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="stock_pedido" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="¿Stock disponible?" vertex="1">
+          <mxGeometry height="75" width="110" x="770" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="preparar_jefe" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Preparar pedido mediante escaneo o conteo" vertex="1">
+          <mxGeometry height="65" width="330" x="1510" y="835" as="geometry" />
+        </mxCell>
+        <mxCell id="validar_preparacion" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Comparar cantidades preparadas con el pedido" vertex="1">
+          <mxGeometry height="60" width="280" x="610" y="975" as="geometry" />
+        </mxCell>
+        <mxCell id="preparacion_correcta" parent="1" style="rhombus;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="¿Pedido completo y sin faltantes?" vertex="1">
+          <mxGeometry height="90" width="140" x="680" y="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="solicitar_correccion" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Reportar y resolver faltante o ajustar el pedido" vertex="1">
+          <mxGeometry height="65" width="245" x="700" y="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="pedido_listo" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Marcar pedido como preparado y generar notificación interna" vertex="1">
+          <mxGeometry height="65" width="300" x="485" y="1250" as="geometry" />
+        </mxCell>
+        <mxCell id="notificar_cliente" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Informar al cliente que el pedido está listo" vertex="1">
+          <mxGeometry height="60" width="270" x="115" y="1340" as="geometry" />
+        </mxCell>
+        <mxCell id="pagar_pedido" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Presentarse para retirar el pedido" vertex="1">
+          <mxGeometry height="55" width="230" x="1015" y="1420" as="geometry" />
+        </mxCell>
+        <mxCell id="confirmar_pedido" parent="1" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;fontSize=17;strokeWidth=1;" value="Registrar condición de pago y confirmar venta" vertex="1">
+          <mxGeometry height="65" width="245" x="125" y="1495" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

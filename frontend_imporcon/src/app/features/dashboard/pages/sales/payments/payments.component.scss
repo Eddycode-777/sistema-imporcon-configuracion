@@ -1,0 +1,169 @@
+@use '../sales-shared';
+
+.payments-surface .control {
+  height: 2rem;
+  padding-inline: 0.55rem;
+  font-size: 0.7rem;
+}
+
+.payments-surface textarea.control {
+  height: 2.75rem;
+  padding-block: 0.4rem;
+}
+
+.payments-surface .field {
+  gap: 0.2rem;
+  font-size: 0.66rem;
+}
+
+.payments-surface .field.mt-3 {
+  margin-top: 0.45rem;
+}
+
+.payments-surface .primary-button,
+.payments-surface .secondary-button {
+  height: 2rem;
+  padding-inline: 0.7rem;
+  font-size: 0.7rem;
+}
+
+.payments-surface .data-table {
+  min-width: 0;
+  font-size: 0.7rem;
+}
+
+.payments-surface .data-table th {
+  padding: 0.45rem 0.5rem;
+  font-size: 0.6rem;
+}
+
+.payments-surface .data-table td {
+  padding: 0.45rem 0.5rem;
+}
+
+.payments-surface .status {
+  padding: 0.25rem 0.45rem;
+  font-size: 0.6rem;
+}
+
+.payments-surface .icon-button {
+  width: 1.8rem;
+  height: 1.8rem;
+  font-size: 0.8rem;
+}
+
+.account-summary {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  min-height: 4.35rem;
+  overflow: hidden;
+  padding: 0.58rem 0.72rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.7rem;
+  background: #f1f5f9;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+
+.account-summary::before { position: absolute; inset: 0 0 auto; height: .24rem; background: #64748b; content: ''; }
+
+.account-summary span,
+.account-summary small {
+  color: #64748b;
+  font-size: 0.58rem;
+}
+
+.account-summary span { color: #334155; font-size: .64rem; font-weight: 700; }
+
+.account-summary strong {
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 750;
+  line-height: 1.08;
+}
+
+.account-summary-debt {
+  border-color: #93c5fd;
+  background: #dbeafe;
+}
+
+.account-summary-debt::before { background: #2563eb; }
+
+.account-summary-overdue {
+  border-color: #fda4af;
+  background: #fee2e2;
+}
+
+.account-summary-overdue::before { background: #ef4444; }
+
+.installment-table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  color: #475569;
+  font-size: 0.66rem;
+  text-align: left;
+}
+
+.installment-table th {
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid #e2e8f0;
+  color: #64748b;
+  background: #f8fafc;
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.installment-table td {
+  padding: 0.5rem 0.55rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.installment-table tr.selected-row {
+  background: #eff6ff;
+}
+
+.installment-status {
+  display: inline-flex;
+  padding: 0.2rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.installment-status.status-pendiente { color: #475569; background: #f1f5f9; }
+.installment-status.status-parcial { color: #1d4ed8; background: #dbeafe; }
+.installment-status.status-vencida { color: #be123c; background: #ffe4e6; }
+.installment-status.status-pagada { color: #047857; background: #d1fae5; }
+
+.select-debt-button {
+  display: inline-flex;
+  min-height: 1.8rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #93c5fd;
+  border-radius: 0.5rem;
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-size: 0.64rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.select-debt-button:hover:not(:disabled),
+.select-debt-button.selected {
+  color: #fff;
+  border-color: #2563eb;
+  background: #2563eb;
+}
+
+.select-debt-button:disabled {
+  cursor: not-allowed;
+  color: #047857;
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}

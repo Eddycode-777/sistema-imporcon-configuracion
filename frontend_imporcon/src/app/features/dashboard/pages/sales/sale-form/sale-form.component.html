@@ -1,0 +1,115 @@
+<section class="sales-form-surface mx-auto max-w-[90rem] space-y-2 p-1 text-[0.7rem] sm:p-2">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-[.6rem] font-bold uppercase tracking-[.08em] text-blue-600">Ventas · Confirmación</p>
+      <div class="flex flex-wrap items-baseline gap-x-3">
+        <h2 class="font-display text-base font-bold text-slate-900">{{pedidoId?'Convertir pedido preparado':'Nueva venta rápida'}}</h2>
+        <p class="text-[.66rem] text-slate-500">{{pedidoId?'Los precios acordados del pedido se conservarán.':'El stock saldrá de inventario al confirmar.'}}</p>
+      </div>
+    </div>
+    <a routerLink="/dashboard/ventas/ventas" class="secondary-button"><i class="bx bx-arrow-back"></i>Volver</a>
+  </header>
+
+  <div class="sale-workspace grid items-start gap-2 xl:grid-cols-[minmax(25rem,1.25fr)_minmax(14rem,.68fr)_minmax(15rem,.72fr)]">
+    <div class="min-w-0 space-y-2">
+      <article class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="mb-2 flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-900">Cliente e identidad</h3>
+          <a routerLink="/dashboard/clientes" class="text-[.68rem] font-semibold text-blue-600">Gestionar clientes</a>
+        </div>
+        <div class="grid gap-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(15rem,.85fr)]">
+          <label class="field">Cliente
+            <select class="control" [(ngModel)]="clienteId" (change)="cargarDescuento()" [disabled]="!!pedidoId">
+              <option [ngValue]="null">Seleccione un cliente registrado</option>
+              @for(c of opciones()?.clientes||[];track c.id_cliente){<option [ngValue]="c.id_cliente">{{c.nombre_completo}} · {{c.ci||'Sin documento'}}</option>}
+            </select>
+          </label>
+          @if(cliente()){
+            <div class="grid grid-cols-3 gap-1 rounded-lg bg-slate-50 p-2 text-[.65rem]">
+              <span><b>Clasificación</b><small class="block capitalize">{{cliente()?.clasificacion}}</small></span>
+              <span><b>Crédito</b><small class="block capitalize">{{cliente()?.estado_credito}}</small></span>
+              <span><b>Descuento</b><small class="block">{{cliente()?.descuento_habitual}}%</small></span>
+              <span class="col-span-3 mt-1 border-t border-slate-200 pt-1"><b>Capacidad de crédito</b><small class="block">{{cliente()?.creditos_activos}} de {{cliente()?.limite_creditos_activos}} activos · deuda Bs {{cliente()?.deuda_total|number:'1.2-2'}} de Bs {{cliente()?.limite_credito_bs|number:'1.2-2'}}</small><small class="block font-semibold" [class.text-emerald-700]="cliente()?.puede_nuevo_credito" [class.text-rose-700]="!cliente()?.puede_nuevo_credito">Cupo disponible: Bs {{cliente()?.cupo_credito_disponible_bs|number:'1.2-2'}}</small></span>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <h3 class="text-xs font-bold text-slate-900">Productos</h3>
+        @if(!pedidoId){
+          <div class="mt-2 grid gap-1.5 md:grid-cols-[1fr_1fr_4.5rem_auto]">
+            <select class="control" [(ngModel)]="productoId" (change)="presentacionId=null"><option [ngValue]="null">Producto</option>@for(p of opciones()?.productos||[];track p.id_producto){<option [ngValue]="p.id_producto">{{p.nombre}} · disp. {{p.stock_disponible??'—'}}</option>}</select>
+            <select class="control" [(ngModel)]="presentacionId"><option [ngValue]="null">Presentación</option>@for(pr of producto()?.presentaciones||[];track pr.id_presentacion){<option [ngValue]="pr.id_presentacion">{{pr.nombre}} × {{pr.factor_base}} · Bs {{pr.precio_base}}</option>}</select>
+            <input class="control" type="number" min="1" [(ngModel)]="cantidad">
+            <button class="secondary-button" (click)="agregar()">Agregar</button>
+          </div>
+        }
+        <div class="mt-2 overflow-x-auto">
+          <table class="data-table product-entry-table">
+            <thead><tr><th>Producto</th><th>Presentación</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody>@for(l of lineas;track $index){<tr><td class="font-semibold text-slate-800">{{info(l).nombre}}</td><td>{{info(l).presentacion}}</td><td>{{l.cantidad}}</td><td>Bs {{info(l).precio|number:'1.2-2'}}</td><td>Bs {{info(l).precio*l.cantidad|number:'1.2-2'}}</td><td><button class="icon-button" [disabled]="!!pedidoId" (click)="quitar($index)"><i class="bx bx-trash"></i></button></td></tr>}</tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+
+    <div class="min-w-0 space-y-2">
+      <article class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <h3 class="text-xs font-bold text-slate-900">Condición y descuento</h3>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <label class="field">Condición<select class="control" [(ngModel)]="condicion"><option value="contado">Contado</option><option value="credito" [disabled]="!!motivoCreditoNoDisponible()">Crédito</option></select></label>
+          <div class="field"><span>Descuento aplicado</span><div class="flex h-10 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 font-semibold text-slate-700">{{descuento|number:'1.2-2'}} %</div></div>
+        </div>
+        @if(cliente()){<p class="mt-1.5 text-[.63rem] text-slate-500">Porcentaje definido para clientes de clasificación <span class="font-semibold capitalize">{{cliente()?.clasificacion}}</span>. Se administra desde Clientes.</p>@if(motivoCreditoNoDisponible();as motivo){<p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900"><i class="bx bx-info-circle mr-1"></i>Crédito no disponible: {{motivo}} Modifique los límites desde Clientes o registre los abonos pendientes.</p>}@else{<p class="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800"><i class="bx bx-check-circle mr-1"></i>Crédito disponible para este cliente.</p>}}
+        <label class="field mt-2">Nota física (opcional)<input class="control" [(ngModel)]="notaFisica"></label>
+      </article>
+
+      <article class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <h3 class="text-xs font-bold text-slate-900">{{condicion==='credito'?'Pago inicial opcional':'Pago de la venta'}}</h3>
+        @if(condicion==='credito'){<p class="mt-0.5 text-[.63rem] text-slate-500">Reduce la deuda que se financiará.</p>}
+        <label class="field mt-2">Medio de pago
+          <select class="control" [(ngModel)]="medioPago">
+            <option value="efectivo">Efectivo</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="qr">QR</option>
+            <option value="otro">Otro</option>
+          </select>
+        </label>
+        @if(medioPago==='efectivo'){
+          <label class="field mt-2">Dinero recibido en efectivo (Bs)<input class="control" type="number" min="0" step="0.01" [(ngModel)]="efectivoRecibido"></label>
+          @if(efectivoRecibido>0){<p class="mt-1.5 rounded-lg bg-emerald-50 p-1.5 text-[.63rem] text-emerald-800">Aplicado: <b>Bs {{montoAplicado()|number:'1.2-2'}}</b> · Cambio: <b>Bs {{cambio()|number:'1.2-2'}}</b></p>}
+        }@else{
+          <label class="field mt-2">Monto pagado (Bs)<input class="control" type="number" min="0" [max]="total()" step="0.01" [(ngModel)]="montoPago"></label>
+          <label class="field mt-2">Referencia (opcional)<input class="control" [(ngModel)]="referenciaPago"></label>
+        }
+      </article>
+    </div>
+
+    <aside class="min-w-0 space-y-2">
+      @if(condicion==='credito'){
+        <article class="rounded-xl border border-blue-300 bg-blue-50 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div><h3 class="text-xs font-bold text-slate-900">Plan de pagos obligatorio</h3><p class="mt-0.5 text-[.63rem] text-blue-800">Deuda a financiar: <b>Bs {{saldoFinanciar()|number:'1.2-2'}}</b></p></div>
+            <i class="bx bx-calendar-check text-lg text-blue-600"></i>
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <label class="field">Cuotas<input class="control" type="number" min="1" max="120" step="1" [(ngModel)]="numeroCuotas"></label>
+            <label class="field">Primera cuota<input class="control" type="date" [(ngModel)]="fechaPrimeraCuota"></label>
+            @if(numeroCuotas>1){<label class="field">Frecuencia<select class="control" [(ngModel)]="frecuencia"><option value="semanal">Semanal</option><option value="quincenal">Quincenal</option><option value="mensual">Mensual</option></select></label>}@else{<div class="field"><span>Modalidad</span><div class="control flex items-center bg-white text-slate-600">Pago único</div></div>}
+            <label class="field">Interés mensual (%)<input class="control" type="number" min="0" max="100" step=".01" [(ngModel)]="tasaInteresMensual"></label>
+          </div>
+          <div class="mt-2 grid grid-cols-2 rounded-lg bg-white p-2 text-[.64rem] text-slate-700"><span>Interés<br><b>Bs {{interesPlan()|number:'1.2-2'}}</b></span><span class="text-right">Total del plan<br><b>Bs {{totalPlan()|number:'1.2-2'}}</b></span></div>
+        </article>
+      }
+
+      <article class="rounded-xl bg-slate-900 text-white">
+        <div class="flex justify-between text-[.66rem] text-slate-300"><span>Subtotal</span><span>Bs {{subtotal()|number:'1.2-2'}}</span></div>
+        <div class="mt-1 flex justify-between text-[.66rem] text-slate-300"><span>Descuento {{descuento}}%</span><span>- Bs {{subtotal()-total()|number:'1.2-2'}}</span></div>
+        <div class="mt-2 flex items-end justify-between border-t border-slate-700 pt-2"><span class="text-xs font-bold">Total</span><strong class="text-lg">Bs {{total()|number:'1.2-2'}}</strong></div>
+        <button class="primary-button mt-2 w-full" [disabled]="guardando()" (click)="confirmar()"><i class="bx bx-check-shield"></i>{{guardando()?'Confirmando…':(condicion==='credito'?'Confirmar venta y plan':'Confirmar venta')}}</button>
+      </article>
+    </aside>
+  </div>
+</section>
+<app-sales-dialog-host />
