@@ -6,6 +6,12 @@ Este archivo documenta los cambios relevantes incorporados en cada versión de I
 
 sin cambios pendientes
 
+## [1.0.1] - 2026-12-04
+
+### Corregido
+
+- Se amplió la etiqueta accesible del buscador global para informar que permite buscar productos, pedidos, clientes y proveedores.
+
 ## [1.0.0] - 2026-12-04
 
 ### Agregado
