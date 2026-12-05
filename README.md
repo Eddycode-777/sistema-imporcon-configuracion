@@ -2,6 +2,8 @@
 
 Sistema web para apoyar la gestión comercial, inventario, abastecimiento, ventas y reportes de ImPorCon. El proyecto está compuesto por un backend desarrollado con Django y un frontend desarrollado con Angular.
 
+**Versión del producto:** 1.0.0
+
 ## Estructura
 
 - `backend_imporcon/`: API, reglas de negocio, migraciones y pruebas del backend.
